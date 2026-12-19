@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add 3D printer",
+        "description": "Turn on the printer and energy meter. Wait until the sensors are available. The printer does not need to be printing.",
+        "data": {
+          "name": "Printer name",
+          "status_entity": "Print status sensor",
+          "status_profile": "Status profile",
+          "switch_entity": "Printer power switch (optional)"
+        },
+        "data_description": {
+          "status_entity": "Select the sensor reporting printing, idle, completion and failures.",
+          "switch_entity": "Select the printer's power outlet. It is read only, never controlled."
+        }
+      },
+      "mapping": {
+        "title": "Status mapping",
+        "description": "Current state: {current}. Available states: {states}. Unassigned: {unmapped}. Use comma-separated raw states. Unknown states remain unassigned.",
+        "data": {
+          "active_states": "Printing / preparing / paused states (comma-separated)",
+          "finish_states": "Successful completion states",
+          "idle_states": "Idle / standby states",
+          "failed_states": "Failed / cancelled states",
+          "off_states": "Explicit off states (optional, comma-separated)"
+        },
+        "data_description": {
+          "off_states": "Offline is unassigned by default. Only use off states that reliably indicate the printer is powered off."
+        }
+      },
+      "energy": {
+        "title": "Energy measurement",
+        "description": "Select a cumulative energy meter and optionally a live power sensor.",
+        "data": {
+          "energy_entity": "Cumulative electricity meter",
+          "power_entity": "Power sensor (optional)",
+          "price": "Electricity price per kWh (Home Assistant currency)",
+          "precision": "Decimal places (kWh and costs)"
+        },
+        "data_description": {
+          "energy_entity": "Cumulative meter in Wh, kWh or MWh, not instantaneous power in watts."
+        }
+      },
+      "details": {
+        "title": "Print information",
+        "description": "All fields are optional. A stable job ID enables resuming after restart.",
+        "data": {
+          "name_entity": "Print name (optional)",
+          "remaining_entity": "Remaining time sensor (optional, s/min/h/d)",
+          "job_id_entity": "Unique job ID sensor (optional)"
+        },
+        "data_description": {
+          "job_id_entity": "Choose a value unique to each print, stable during the print and across restarts. For Bambu Lab, try the start time sensor and verify that it stays unchanged across restarts and differs for each repeated print."
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Choose a destination or no notifications. After setup, use the test notification button on the printer device.",
+        "data": {
+          "notify_target": "Notification destination",
+          "notify_dashboard_path": "Optional: dashboard path (for app destinations with dashboard link)"
+        },
+        "data_description": {}
+      },
+      "confirm": {
+        "title": "Confirm setup",
+        "description": "Printer: {name}\nStatus: {status}\nEnergy meter: {energy}\nPower sensor: {power}\nPower switch: {switch}\nJob ID: {job}\n\nConfirm your selection. The dashboard resource is registered automatically when resources are managed in the UI."
+      }
+    },
+    "error": {
+      "empty_name": "Enter a name.",
+      "invalid_states": "Required state groups must be nonempty and must not overlap. Unknown and unavailable are reserved.",
+      "invalid_energy_unit": "Use a sensor reporting Wh, kWh or MWh.",
+      "not_cumulative": "Use a cumulative energy sensor with state class total or total_increasing.",
+      "invalid_power_unit": "Use a power sensor reporting W or kW.",
+      "invalid_notify_action": "Select a listed notification destination.",
+      "invalid_dashboard_path": "Enter an internal dashboard path starting with / (not a full URL), or leave blank.",
+      "printer_unavailable": "Turn on the printer and wait for a valid print status. Try again.",
+      "sensor_unavailable": "The sensor is not reporting a valid measurement yet. Check connectivity and try again.",
+      "switch_not_on": "The selected power switch must be on and available.",
+      "status_not_mapped": "Assign the current print state to a group."
+    },
+    "abort": {
+      "already_configured": "This energy meter is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "description": "Prices apply only to new consumption. Change mappings while idle if possible.",
+        "data": {
+          "price": "Electricity price per kWh (Home Assistant currency)",
+          "precision": "Decimal places (kWh and costs)",
+          "switch_entity": "Printer power switch (optional)",
+          "status_profile": "Status profile",
+          "name_entity": "Print name (optional)",
+          "remaining_entity": "Remaining time sensor (optional, s/min/h/d)",
+          "job_id_entity": "Unique job ID sensor (optional)",
+          "notify_target": "Notification destination",
+          "notify_dashboard_path": "Optional: dashboard path (for app destinations with dashboard link)"
+        },
+        "data_description": {
+          "switch_entity": "Select the printer's power outlet. It is read only, never controlled.",
+          "job_id_entity": "Choose a value unique to each print, stable during the print and across restarts. For Bambu Lab, try the start time sensor and verify that it stays unchanged across restarts and differs for each repeated print."
+        }
+      },
+      "mapping": {
+        "title": "Status mapping",
+        "description": "Current state: {current}. Available states: {states}. Unassigned: {unmapped}. Use comma-separated raw states. Unknown states remain unassigned.",
+        "data": {
+          "active_states": "Printing / preparing / paused states (comma-separated)",
+          "finish_states": "Successful completion states",
+          "idle_states": "Idle / standby states",
+          "failed_states": "Failed / cancelled states",
+          "off_states": "Explicit off states (optional, comma-separated)"
+        },
+        "data_description": {
+          "off_states": "Offline is unassigned by default. Only use off states that reliably indicate the printer is powered off."
+        }
+      }
+    },
+    "error": {
+      "empty_name": "Enter a name.",
+      "invalid_states": "Required state groups must be nonempty and must not overlap. Unknown and unavailable are reserved.",
+      "invalid_energy_unit": "Use a sensor reporting Wh, kWh or MWh.",
+      "not_cumulative": "Use a cumulative energy sensor with state class total or total_increasing.",
+      "invalid_power_unit": "Use a power sensor reporting W or kW.",
+      "invalid_notify_action": "Select a listed notification destination.",
+      "invalid_dashboard_path": "Enter an internal dashboard path starting with / (not a full URL), or leave blank.",
+      "printer_unavailable": "Turn on the printer and wait for a valid print status. Try again.",
+      "sensor_unavailable": "The sensor is not reporting a valid measurement yet. Check connectivity and try again.",
+      "switch_not_on": "The selected power switch must be on and available.",
+      "status_not_mapped": "Assign the current print state to a group."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "summary": {
+        "name": "Energy overview"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "lifetime_kwh": {
+        "name": "Tracked energy"
+      },
+      "lifetime_cost": {
+        "name": "Tracked cost"
+      },
+      "lifetime_standby": {
+        "name": "Tracked standby energy"
+      },
+      "lifetime_standby_cost": {
+        "name": "Tracked standby cost"
+      },
+      "lifetime_print": {
+        "name": "Tracked printing energy"
+      },
+      "lifetime_unknown": {
+        "name": "Tracked unassigned energy"
+      },
+      "meter_total": {
+        "name": "Source meter total"
+      },
+      "job_kwh": {
+        "name": "Current print energy"
+      },
+      "job_cost": {
+        "name": "Current print cost"
+      },
+      "last_kwh": {
+        "name": "Last print energy"
+      },
+      "last_cost": {
+        "name": "Last print cost"
+      },
+      "last_watts": {
+        "name": "Last print average power"
+      },
+      "last_seconds": {
+        "name": "Last print duration"
+      },
+      "day_kwh": {
+        "name": "Day energy"
+      },
+      "day_cost": {
+        "name": "Day cost"
+      },
+      "day_standby": {
+        "name": "Day standby energy"
+      },
+      "day_print": {
+        "name": "Day printing energy"
+      },
+      "day_jobs": {
+        "name": "Day completed prints"
+      },
+      "day_avg_kwh": {
+        "name": "Day average print energy"
+      },
+      "day_avg_cost": {
+        "name": "Day average print cost"
+      },
+      "week_kwh": {
+        "name": "Week energy"
+      },
+      "week_cost": {
+        "name": "Week cost"
+      },
+      "week_standby": {
+        "name": "Week standby energy"
+      },
+      "week_print": {
+        "name": "Week printing energy"
+      },
+      "week_jobs": {
+        "name": "Week completed prints"
+      },
+      "week_avg_kwh": {
+        "name": "Week average print energy"
+      },
+      "week_avg_cost": {
+        "name": "Week average print cost"
+      },
+      "month_kwh": {
+        "name": "Month energy"
+      },
+      "month_cost": {
+        "name": "Month cost"
+      },
+      "month_standby": {
+        "name": "Month standby energy"
+      },
+      "month_print": {
+        "name": "Month printing energy"
+      },
+      "month_jobs": {
+        "name": "Month completed prints"
+      },
+      "month_avg_kwh": {
+        "name": "Month average print energy"
+      },
+      "month_avg_cost": {
+        "name": "Month average print cost"
+      },
+      "year_kwh": {
+        "name": "Year energy"
+      },
+      "year_cost": {
+        "name": "Year cost"
+      },
+      "year_standby": {
+        "name": "Year standby energy"
+      },
+      "year_print": {
+        "name": "Year printing energy"
+      },
+      "year_jobs": {
+        "name": "Year completed prints"
+      },
+      "year_avg_kwh": {
+        "name": "Year average print energy"
+      },
+      "year_avg_cost": {
+        "name": "Year average print cost"
+      },
+      "job_seconds": {
+        "name": "Current print duration"
+      },
+      "job_watts": {
+        "name": "Current print average power"
+      },
+      "job_cost_hour": {
+        "name": "Current print cost per hour"
+      },
+      "job_predicted_kwh": {
+        "name": "Estimated total print energy"
+      },
+      "job_predicted_cost": {
+        "name": "Estimated total print cost"
+      },
+      "job_remaining_seconds": {
+        "name": "Current print remaining time"
+      },
+      "job_name": {
+        "name": "Current print name"
+      },
+      "last_name": {
+        "name": "Last print name"
+      },
+      "day_print_seconds": {
+        "name": "Day printing duration"
+      },
+      "day_standby_seconds": {
+        "name": "Day standby duration"
+      },
+      "day_unknown_seconds": {
+        "name": "Day unassigned duration"
+      },
+      "day_standby_watts": {
+        "name": "Day average standby power"
+      },
+      "day_print_cost_hour": {
+        "name": "Day printing cost per hour"
+      },
+      "week_print_seconds": {
+        "name": "Week printing duration"
+      },
+      "week_standby_seconds": {
+        "name": "Week standby duration"
+      },
+      "week_unknown_seconds": {
+        "name": "Week unassigned duration"
+      },
+      "week_standby_watts": {
+        "name": "Week average standby power"
+      },
+      "week_print_cost_hour": {
+        "name": "Week printing cost per hour"
+      },
+      "month_print_seconds": {
+        "name": "Month printing duration"
+      },
+      "month_standby_seconds": {
+        "name": "Month standby duration"
+      },
+      "month_unknown_seconds": {
+        "name": "Month unassigned duration"
+      },
+      "month_standby_watts": {
+        "name": "Month average standby power"
+      },
+      "month_print_cost_hour": {
+        "name": "Month printing cost per hour"
+      },
+      "year_print_seconds": {
+        "name": "Year printing duration"
+      },
+      "year_standby_seconds": {
+        "name": "Year standby duration"
+      },
+      "year_unknown_seconds": {
+        "name": "Year unassigned duration"
+      },
+      "year_standby_watts": {
+        "name": "Year average standby power"
+      },
+      "year_print_cost_hour": {
+        "name": "Year printing cost per hour"
+      },
+      "lifetime_print_seconds": {
+        "name": "Lifetime printing duration"
+      },
+      "lifetime_standby_seconds": {
+        "name": "Lifetime standby duration"
+      },
+      "lifetime_unknown_seconds": {
+        "name": "Lifetime unassigned duration"
+      },
+      "lifetime_standby_watts": {
+        "name": "Lifetime average standby power"
+      },
+      "lifetime_print_cost_hour": {
+        "name": "Lifetime printing cost per hour"
+      },
+      "day_off": {
+        "name": "Day off energy"
+      },
+      "day_off_cost": {
+        "name": "Day off cost"
+      },
+      "day_off_seconds": {
+        "name": "Day off duration"
+      },
+      "day_completed_jobs": {
+        "name": "Day observed completed prints"
+      },
+      "day_incomplete_jobs": {
+        "name": "Day incomplete print measurements"
+      },
+      "day_aborted_jobs": {
+        "name": "Day aborted prints"
+      },
+      "day_interrupted_jobs": {
+        "name": "Day unconfirmed print outcome"
+      },
+      "week_off": {
+        "name": "Week off energy"
+      },
+      "week_off_cost": {
+        "name": "Week off cost"
+      },
+      "week_off_seconds": {
+        "name": "Week off duration"
+      },
+      "week_completed_jobs": {
+        "name": "Week observed completed prints"
+      },
+      "week_incomplete_jobs": {
+        "name": "Week incomplete print measurements"
+      },
+      "week_aborted_jobs": {
+        "name": "Week aborted prints"
+      },
+      "week_interrupted_jobs": {
+        "name": "Week unconfirmed print outcome"
+      },
+      "month_off": {
+        "name": "Month off energy"
+      },
+      "month_off_cost": {
+        "name": "Month off cost"
+      },
+      "month_off_seconds": {
+        "name": "Month off duration"
+      },
+      "month_completed_jobs": {
+        "name": "Month observed completed prints"
+      },
+      "month_incomplete_jobs": {
+        "name": "Month incomplete print measurements"
+      },
+      "month_aborted_jobs": {
+        "name": "Month aborted prints"
+      },
+      "month_interrupted_jobs": {
+        "name": "Month unconfirmed print outcome"
+      },
+      "year_off": {
+        "name": "Year off energy"
+      },
+      "year_off_cost": {
+        "name": "Year off cost"
+      },
+      "year_off_seconds": {
+        "name": "Year off duration"
+      },
+      "year_completed_jobs": {
+        "name": "Year observed completed prints"
+      },
+      "year_incomplete_jobs": {
+        "name": "Year incomplete print measurements"
+      },
+      "year_aborted_jobs": {
+        "name": "Year aborted prints"
+      },
+      "year_interrupted_jobs": {
+        "name": "Year unconfirmed print outcome"
+      },
+      "lifetime_off": {
+        "name": "Lifetime off energy"
+      },
+      "lifetime_off_cost": {
+        "name": "Lifetime off cost"
+      },
+      "lifetime_off_seconds": {
+        "name": "Lifetime off duration"
+      },
+      "lifetime_completed_jobs": {
+        "name": "Lifetime observed completed prints"
+      },
+      "lifetime_incomplete_jobs": {
+        "name": "Lifetime incomplete print measurements"
+      },
+      "lifetime_aborted_jobs": {
+        "name": "Lifetime aborted prints"
+      },
+      "lifetime_interrupted_jobs": {
+        "name": "Lifetime unconfirmed print outcome"
+      },
+      "day_operating_seconds": {
+        "name": "Day · Total operating time"
+      },
+      "day_observed_seconds": {
+        "name": "Day · Total observed time"
+      },
+      "week_operating_seconds": {
+        "name": "Week · Total operating time"
+      },
+      "week_observed_seconds": {
+        "name": "Week · Total observed time"
+      },
+      "month_operating_seconds": {
+        "name": "Month · Total operating time"
+      },
+      "month_observed_seconds": {
+        "name": "Month · Total observed time"
+      },
+      "year_operating_seconds": {
+        "name": "Year · Total operating time"
+      },
+      "year_observed_seconds": {
+        "name": "Year · Total observed time"
+      },
+      "lifetime_operating_seconds": {
+        "name": "Lifetime · Total operating time"
+      },
+      "lifetime_observed_seconds": {
+        "name": "Lifetime · Total observed time"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Test notification"
+      }
+    }
+  },
+  "selector": {
+    "status_profile": {
+      "options": {
+        "auto": "Automatic (recommended)",
+        "bambu": "Bambu Lab",
+        "custom": "Custom"
+      }
+    }
+  }
+}

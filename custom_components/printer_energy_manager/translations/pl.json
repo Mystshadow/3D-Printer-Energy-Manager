@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dodaj drukarkę 3D",
+        "description": "Włącz drukarkę i licznik energii. Poczekaj na dostępność czujników. Drukowanie nie jest konieczne.",
+        "data": {
+          "name": "Nazwa drukarki",
+          "status_entity": "Czujnik stanu druku",
+          "status_profile": "Profil stanów",
+          "switch_entity": "Przełącznik zasilania (opcjonalny)"
+        },
+        "data_description": {
+          "status_entity": "Wybierz czujnik zgłaszający drukowanie, bezczynność, zakończenie i błędy.",
+          "switch_entity": "Wybierz gniazdko drukarki. Tylko odczyt, bez sterowania."
+        }
+      },
+      "mapping": {
+        "title": "Przypisanie stanów",
+        "description": "Aktualny stan: {current}. Dostępne stany: {states}. Nieprzypisane: {unmapped}. Użyj stanów wewnętrznych oddzielonych przecinkami. Nieznane stany pozostają nieprzypisane.",
+        "data": {
+          "active_states": "Stany druku / przygotowania / pauzy (oddzielone przecinkami)",
+          "finish_states": "Stany ukończenia",
+          "idle_states": "Stany bezczynności / czuwania",
+          "failed_states": "Stany błędu / anulowania",
+          "off_states": "Jawne stany wyłączenia (opcjonalne, oddzielone przecinkami)"
+        },
+        "data_description": {
+          "off_states": "Offline domyślnie nieprzypisany. Używaj tylko stanów oznaczających rzeczywiste wyłączenie."
+        }
+      },
+      "energy": {
+        "title": "Pomiar energii",
+        "description": "Wybierz licznik narastający i opcjonalnie czujnik mocy.",
+        "data": {
+          "energy_entity": "Licznik energii narastający",
+          "power_entity": "Czujnik mocy (opcjonalny)",
+          "price": "Cena za kWh (waluta Home Assistant)",
+          "precision": "Miejsca dziesiętne (kWh i koszty)"
+        },
+        "data_description": {
+          "energy_entity": "Licznik narastający w Wh, kWh lub MWh, nie chwilowa moc w watach."
+        }
+      },
+      "details": {
+        "title": "Informacje o wydruku",
+        "description": "Wszystkie pola są opcjonalne. Stały identyfikator zadania umożliwia wznowienie po restarcie.",
+        "data": {
+          "name_entity": "Nazwa wydruku (opcjonalna)",
+          "remaining_entity": "Czujnik pozostałego czasu (opcjonalny, s/min/h/d)",
+          "job_id_entity": "Czujnik unikalnego ID zadania (opcjonalny)"
+        },
+        "data_description": {
+          "job_id_entity": "Wybierz wartość unikalną dla wydruku, stałą podczas druku i po restartach. W Bambu Lab wypróbuj czujnik czasu rozpoczęcia i sprawdź, czy pozostaje stały i zmienia się przy każdym wydruku."
+        }
+      },
+      "notifications": {
+        "title": "Powiadomienia",
+        "description": "Wybierz cel lub brak powiadomień. Po konfiguracji użyj przycisku testowego na urządzeniu.",
+        "data": {
+          "notify_target": "Cel powiadomień",
+          "notify_dashboard_path": "Ścieżka pulpitu (opcjonalna)"
+        },
+        "data_description": {}
+      },
+      "confirm": {
+        "title": "Potwierdź konfigurację",
+        "description": "Drukarka: {name}\nStan: {status}\nLicznik: {energy}\nMoc: {power}\nPrzełącznik: {switch}\nID: {job}\n\nPotwierdź wybór. Zasób pulpitu jest rejestrowany automatycznie przy zarządzaniu przez interfejs."
+      }
+    },
+    "error": {
+      "empty_name": "Wprowadź nazwę.",
+      "invalid_states": "Wymagane grupy stanów muszą być niepuste i rozłączne. Unknown i unavailable są zastrzeżone.",
+      "invalid_energy_unit": "Użyj czujnika w Wh, kWh lub MWh.",
+      "not_cumulative": "Użyj czujnika narastającego z klasą total lub total_increasing.",
+      "invalid_power_unit": "Użyj czujnika w W lub kW.",
+      "invalid_notify_action": "Wybierz cel z listy.",
+      "invalid_dashboard_path": "Wprowadź ścieżkę wewnętrzną zaczynającą się od / lub pozostaw puste.",
+      "printer_unavailable": "Włącz drukarkę i poczekaj na prawidłowy stan. Spróbuj ponownie.",
+      "sensor_unavailable": "Czujnik nie podaje jeszcze prawidłowego pomiaru. Sprawdź połączenie i spróbuj ponownie.",
+      "switch_not_on": "Wybrany przełącznik musi być włączony i dostępny.",
+      "status_not_mapped": "Przypisz aktualny stan do grupy."
+    },
+    "abort": {
+      "already_configured": "Ten licznik jest już skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia",
+        "description": "Ceny dotyczą tylko nowego zużycia. Zmieniaj przypisania najlepiej w bezczynności.",
+        "data": {
+          "price": "Cena za kWh (waluta Home Assistant)",
+          "precision": "Miejsca dziesiętne (kWh i koszty)",
+          "switch_entity": "Przełącznik zasilania (opcjonalny)",
+          "status_profile": "Profil stanów",
+          "name_entity": "Nazwa wydruku (opcjonalna)",
+          "remaining_entity": "Czujnik pozostałego czasu (opcjonalny, s/min/h/d)",
+          "job_id_entity": "Czujnik unikalnego ID zadania (opcjonalny)",
+          "notify_target": "Cel powiadomień",
+          "notify_dashboard_path": "Ścieżka pulpitu (opcjonalna)"
+        },
+        "data_description": {
+          "switch_entity": "Wybierz gniazdko drukarki. Tylko odczyt, bez sterowania.",
+          "job_id_entity": "Wybierz wartość unikalną dla wydruku, stałą podczas druku i po restartach. W Bambu Lab wypróbuj czujnik czasu rozpoczęcia i sprawdź, czy pozostaje stały i zmienia się przy każdym wydruku."
+        }
+      },
+      "mapping": {
+        "title": "Przypisanie stanów",
+        "description": "Aktualny stan: {current}. Dostępne stany: {states}. Nieprzypisane: {unmapped}. Użyj stanów wewnętrznych oddzielonych przecinkami. Nieznane stany pozostają nieprzypisane.",
+        "data": {
+          "active_states": "Stany druku / przygotowania / pauzy (oddzielone przecinkami)",
+          "finish_states": "Stany ukończenia",
+          "idle_states": "Stany bezczynności / czuwania",
+          "failed_states": "Stany błędu / anulowania",
+          "off_states": "Jawne stany wyłączenia (opcjonalne, oddzielone przecinkami)"
+        },
+        "data_description": {
+          "off_states": "Offline domyślnie nieprzypisany. Używaj tylko stanów oznaczających rzeczywiste wyłączenie."
+        }
+      }
+    },
+    "error": {
+      "empty_name": "Wprowadź nazwę.",
+      "invalid_states": "Wymagane grupy stanów muszą być niepuste i rozłączne. Unknown i unavailable są zastrzeżone.",
+      "invalid_energy_unit": "Użyj czujnika w Wh, kWh lub MWh.",
+      "not_cumulative": "Użyj czujnika narastającego z klasą total lub total_increasing.",
+      "invalid_power_unit": "Użyj czujnika w W lub kW.",
+      "invalid_notify_action": "Wybierz cel z listy.",
+      "invalid_dashboard_path": "Wprowadź ścieżkę wewnętrzną zaczynającą się od / lub pozostaw puste.",
+      "printer_unavailable": "Włącz drukarkę i poczekaj na prawidłowy stan. Spróbuj ponownie.",
+      "sensor_unavailable": "Czujnik nie podaje jeszcze prawidłowego pomiaru. Sprawdź połączenie i spróbuj ponownie.",
+      "switch_not_on": "Wybrany przełącznik musi być włączony i dostępny.",
+      "status_not_mapped": "Przypisz aktualny stan do grupy."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "summary": {
+        "name": "Energia drukarek"
+      },
+      "power": {
+        "name": "Moc"
+      },
+      "lifetime_kwh": {
+        "name": "Od instalacji · Energia"
+      },
+      "lifetime_cost": {
+        "name": "Od instalacji · Koszt"
+      },
+      "lifetime_standby": {
+        "name": "Od instalacji · Energia czuwania"
+      },
+      "lifetime_standby_cost": {
+        "name": "Od instalacji · Energia czuwania · Koszt"
+      },
+      "lifetime_print": {
+        "name": "Od instalacji · Drukowanie · Energia"
+      },
+      "lifetime_unknown": {
+        "name": "Od instalacji · Nieprzypisane · Energia"
+      },
+      "meter_total": {
+        "name": "Stan licznika"
+      },
+      "job_kwh": {
+        "name": "Bieżący wydruk · Energia"
+      },
+      "job_cost": {
+        "name": "Bieżący wydruk · Koszt"
+      },
+      "last_kwh": {
+        "name": "Ostatni w pełni zmierzony wydruk · Energia"
+      },
+      "last_cost": {
+        "name": "Ostatni w pełni zmierzony wydruk · Koszt"
+      },
+      "last_watts": {
+        "name": "Ostatni w pełni zmierzony wydruk · Średnia moc"
+      },
+      "last_seconds": {
+        "name": "Ostatni w pełni zmierzony wydruk · Czas druku"
+      },
+      "day_kwh": {
+        "name": "Dzień · Energia"
+      },
+      "day_cost": {
+        "name": "Dzień · Koszt"
+      },
+      "day_standby": {
+        "name": "Dzień · Energia czuwania"
+      },
+      "day_print": {
+        "name": "Dzień · Drukowanie · Energia"
+      },
+      "day_jobs": {
+        "name": "Dzień · Ukończone wydruki"
+      },
+      "day_avg_kwh": {
+        "name": "Dzień · Śr. energia / wydruk"
+      },
+      "day_avg_cost": {
+        "name": "Dzień · Śr. koszt / wydruk"
+      },
+      "week_kwh": {
+        "name": "Tydzień · Energia"
+      },
+      "week_cost": {
+        "name": "Tydzień · Koszt"
+      },
+      "week_standby": {
+        "name": "Tydzień · Energia czuwania"
+      },
+      "week_print": {
+        "name": "Tydzień · Drukowanie · Energia"
+      },
+      "week_jobs": {
+        "name": "Tydzień · Ukończone wydruki"
+      },
+      "week_avg_kwh": {
+        "name": "Tydzień · Śr. energia / wydruk"
+      },
+      "week_avg_cost": {
+        "name": "Tydzień · Śr. koszt / wydruk"
+      },
+      "month_kwh": {
+        "name": "Miesiąc · Energia"
+      },
+      "month_cost": {
+        "name": "Miesiąc · Koszt"
+      },
+      "month_standby": {
+        "name": "Miesiąc · Energia czuwania"
+      },
+      "month_print": {
+        "name": "Miesiąc · Drukowanie · Energia"
+      },
+      "month_jobs": {
+        "name": "Miesiąc · Ukończone wydruki"
+      },
+      "month_avg_kwh": {
+        "name": "Miesiąc · Śr. energia / wydruk"
+      },
+      "month_avg_cost": {
+        "name": "Miesiąc · Śr. koszt / wydruk"
+      },
+      "year_kwh": {
+        "name": "Rok · Energia"
+      },
+      "year_cost": {
+        "name": "Rok · Koszt"
+      },
+      "year_standby": {
+        "name": "Rok · Energia czuwania"
+      },
+      "year_print": {
+        "name": "Rok · Drukowanie · Energia"
+      },
+      "year_jobs": {
+        "name": "Rok · Ukończone wydruki"
+      },
+      "year_avg_kwh": {
+        "name": "Rok · Śr. energia / wydruk"
+      },
+      "year_avg_cost": {
+        "name": "Rok · Śr. koszt / wydruk"
+      },
+      "job_seconds": {
+        "name": "Bieżący wydruk · Czas druku"
+      },
+      "job_watts": {
+        "name": "Bieżący wydruk · Średnia moc"
+      },
+      "job_cost_hour": {
+        "name": "Bieżący wydruk · Koszt godziny druku"
+      },
+      "job_predicted_kwh": {
+        "name": "Szacowana energia całkowita"
+      },
+      "job_predicted_cost": {
+        "name": "Szacowany koszt całkowity"
+      },
+      "job_remaining_seconds": {
+        "name": "Bieżący wydruk · Pozostały czas"
+      },
+      "job_name": {
+        "name": "Bieżący wydruk · Nazwa wydruku"
+      },
+      "last_name": {
+        "name": "Ostatni w pełni zmierzony wydruk · Nazwa wydruku"
+      },
+      "day_print_seconds": {
+        "name": "Dzień · Czas drukowania"
+      },
+      "day_standby_seconds": {
+        "name": "Dzień · Czas czuwania"
+      },
+      "day_unknown_seconds": {
+        "name": "Dzień · Czas nieprzypisany"
+      },
+      "day_standby_watts": {
+        "name": "Dzień · Śr. moc czuwania"
+      },
+      "day_print_cost_hour": {
+        "name": "Dzień · Drukowanie: koszt/h"
+      },
+      "week_print_seconds": {
+        "name": "Tydzień · Czas drukowania"
+      },
+      "week_standby_seconds": {
+        "name": "Tydzień · Czas czuwania"
+      },
+      "week_unknown_seconds": {
+        "name": "Tydzień · Czas nieprzypisany"
+      },
+      "week_standby_watts": {
+        "name": "Tydzień · Śr. moc czuwania"
+      },
+      "week_print_cost_hour": {
+        "name": "Tydzień · Drukowanie: koszt/h"
+      },
+      "month_print_seconds": {
+        "name": "Miesiąc · Czas drukowania"
+      },
+      "month_standby_seconds": {
+        "name": "Miesiąc · Czas czuwania"
+      },
+      "month_unknown_seconds": {
+        "name": "Miesiąc · Czas nieprzypisany"
+      },
+      "month_standby_watts": {
+        "name": "Miesiąc · Śr. moc czuwania"
+      },
+      "month_print_cost_hour": {
+        "name": "Miesiąc · Drukowanie: koszt/h"
+      },
+      "year_print_seconds": {
+        "name": "Rok · Czas drukowania"
+      },
+      "year_standby_seconds": {
+        "name": "Rok · Czas czuwania"
+      },
+      "year_unknown_seconds": {
+        "name": "Rok · Czas nieprzypisany"
+      },
+      "year_standby_watts": {
+        "name": "Rok · Śr. moc czuwania"
+      },
+      "year_print_cost_hour": {
+        "name": "Rok · Drukowanie: koszt/h"
+      },
+      "lifetime_print_seconds": {
+        "name": "Od instalacji · Czas drukowania"
+      },
+      "lifetime_standby_seconds": {
+        "name": "Od instalacji · Czas czuwania"
+      },
+      "lifetime_unknown_seconds": {
+        "name": "Od instalacji · Czas nieprzypisany"
+      },
+      "lifetime_standby_watts": {
+        "name": "Od instalacji · Śr. moc czuwania"
+      },
+      "lifetime_print_cost_hour": {
+        "name": "Od instalacji · Drukowanie: koszt/h"
+      },
+      "day_off": {
+        "name": "Dzień · Wyłączona · Energia"
+      },
+      "day_off_cost": {
+        "name": "Dzień · Wyłączona · Koszt"
+      },
+      "day_off_seconds": {
+        "name": "Dzień · Czas wyłączenia"
+      },
+      "day_completed_jobs": {
+        "name": "Dzień · Ukończone wydruki"
+      },
+      "day_incomplete_jobs": {
+        "name": "Dzień · Niepełne pomiary"
+      },
+      "day_aborted_jobs": {
+        "name": "Dzień · Przerwane wydruki"
+      },
+      "day_interrupted_jobs": {
+        "name": "Dzień · Niepotwierdzony wynik"
+      },
+      "week_off": {
+        "name": "Tydzień · Wyłączona · Energia"
+      },
+      "week_off_cost": {
+        "name": "Tydzień · Wyłączona · Koszt"
+      },
+      "week_off_seconds": {
+        "name": "Tydzień · Czas wyłączenia"
+      },
+      "week_completed_jobs": {
+        "name": "Tydzień · Ukończone wydruki"
+      },
+      "week_incomplete_jobs": {
+        "name": "Tydzień · Niepełne pomiary"
+      },
+      "week_aborted_jobs": {
+        "name": "Tydzień · Przerwane wydruki"
+      },
+      "week_interrupted_jobs": {
+        "name": "Tydzień · Niepotwierdzony wynik"
+      },
+      "month_off": {
+        "name": "Miesiąc · Wyłączona · Energia"
+      },
+      "month_off_cost": {
+        "name": "Miesiąc · Wyłączona · Koszt"
+      },
+      "month_off_seconds": {
+        "name": "Miesiąc · Czas wyłączenia"
+      },
+      "month_completed_jobs": {
+        "name": "Miesiąc · Ukończone wydruki"
+      },
+      "month_incomplete_jobs": {
+        "name": "Miesiąc · Niepełne pomiary"
+      },
+      "month_aborted_jobs": {
+        "name": "Miesiąc · Przerwane wydruki"
+      },
+      "month_interrupted_jobs": {
+        "name": "Miesiąc · Niepotwierdzony wynik"
+      },
+      "year_off": {
+        "name": "Rok · Wyłączona · Energia"
+      },
+      "year_off_cost": {
+        "name": "Rok · Wyłączona · Koszt"
+      },
+      "year_off_seconds": {
+        "name": "Rok · Czas wyłączenia"
+      },
+      "year_completed_jobs": {
+        "name": "Rok · Ukończone wydruki"
+      },
+      "year_incomplete_jobs": {
+        "name": "Rok · Niepełne pomiary"
+      },
+      "year_aborted_jobs": {
+        "name": "Rok · Przerwane wydruki"
+      },
+      "year_interrupted_jobs": {
+        "name": "Rok · Niepotwierdzony wynik"
+      },
+      "lifetime_off": {
+        "name": "Od instalacji · Wyłączona · Energia"
+      },
+      "lifetime_off_cost": {
+        "name": "Od instalacji · Wyłączona · Koszt"
+      },
+      "lifetime_off_seconds": {
+        "name": "Od instalacji · Czas wyłączenia"
+      },
+      "lifetime_completed_jobs": {
+        "name": "Od instalacji · Ukończone wydruki"
+      },
+      "lifetime_incomplete_jobs": {
+        "name": "Od instalacji · Niepełne pomiary"
+      },
+      "lifetime_aborted_jobs": {
+        "name": "Od instalacji · Przerwane wydruki"
+      },
+      "lifetime_interrupted_jobs": {
+        "name": "Od instalacji · Niepotwierdzony wynik"
+      },
+      "day_operating_seconds": {
+        "name": "Dzień · Łączny czas pracy"
+      },
+      "day_observed_seconds": {
+        "name": "Dzień · Łączny czas obserwacji"
+      },
+      "week_operating_seconds": {
+        "name": "Tydzień · Łączny czas pracy"
+      },
+      "week_observed_seconds": {
+        "name": "Tydzień · Łączny czas obserwacji"
+      },
+      "month_operating_seconds": {
+        "name": "Miesiąc · Łączny czas pracy"
+      },
+      "month_observed_seconds": {
+        "name": "Miesiąc · Łączny czas obserwacji"
+      },
+      "year_operating_seconds": {
+        "name": "Rok · Łączny czas pracy"
+      },
+      "year_observed_seconds": {
+        "name": "Rok · Łączny czas obserwacji"
+      },
+      "lifetime_operating_seconds": {
+        "name": "Od instalacji · Łączny czas pracy"
+      },
+      "lifetime_observed_seconds": {
+        "name": "Od instalacji · Łączny czas obserwacji"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Test powiadomienia"
+      }
+    }
+  },
+  "selector": {
+    "status_profile": {
+      "options": {
+        "auto": "Automatyczny (zalecany)",
+        "bambu": "Bambu Lab",
+        "custom": "Własny"
+      }
+    }
+  }
+}

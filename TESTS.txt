@@ -1,0 +1,91 @@
+test_baseline_not_total (test_engine.Accounting.test_baseline_not_total) ... ok
+test_complete_print (test_engine.Accounting.test_complete_print) ... ok
+test_counter_reset (test_engine.Accounting.test_counter_reset) ... ok
+test_failed_print_not_counted (test_engine.Accounting.test_failed_print_not_counted) ... ok
+test_midnight_and_monday (test_engine.Accounting.test_midnight_and_monday) ... ok
+test_month_year_previous (test_engine.Accounting.test_month_year_previous) ... ok
+test_no_fake_previous (test_engine.Accounting.test_no_fake_previous) ... ok
+test_partial_job_on_install (test_engine.Accounting.test_partial_job_on_install) ... ok
+test_pause_no_reset (test_engine.Accounting.test_pause_no_reset) ... ok
+test_price_changes_only_new_usage (test_engine.Accounting.test_price_changes_only_new_usage) ... ok
+test_restart_unknown_gap (test_engine.Accounting.test_restart_unknown_gap) ... ok
+test_two_independent_printers (test_engine.Accounting.test_two_independent_printers) ... ok
+test_unavailable_energy (test_engine.Accounting.test_unavailable_energy) ... ok
+test_units (test_engine.Accounting.test_units) ... ok
+test_unknown_status (test_engine.Accounting.test_unknown_status) ... ok
+test_notification_precision (test_v011.Upgrade.test_notification_precision) ... ok
+test_old_storage_preserved (test_v011.Upgrade.test_old_storage_preserved) ... ok
+test_power_peak_and_pruning (test_v011.Upgrade.test_power_peak_and_pruning) ... ok
+test_unavailable_not_zero (test_v011.Upgrade.test_unavailable_not_zero) ... ok
+test_average_print_hour_and_category_times (test_v012.V012.test_average_print_hour_and_category_times) ... ok
+test_dst_elapsed_time (test_v012.V012.test_dst_elapsed_time) ... ok
+test_forecast_and_metadata (test_v012.V012.test_forecast_and_metadata) ... ok
+test_missing_and_invalid_resttime (test_v012.V012.test_missing_and_invalid_resttime) ... ok
+test_no_downtime_or_gap_forecast (test_v012.V012.test_no_downtime_or_gap_forecast) ... ok
+test_old_energy_not_used_for_standby_watts (test_v012.V012.test_old_energy_not_used_for_standby_watts) ... ok
+test_split_midnight_and_monday (test_v012.V012.test_split_midnight_and_monday) ... ok
+test_unavailable_energy_interval_not_paired (test_v012.V012.test_unavailable_energy_interval_not_paired) ... ok
+test_english_and_other_currency (test_v013.Notification.test_english_and_other_currency) ... ok
+test_generic_target_printer_in_message (test_v013.Notification.test_generic_target_printer_in_message) ... ok
+test_mobile_payload_de (test_v013.Notification.test_mobile_payload_de) ... ok
+test_no_target (test_v013.Notification.test_no_target) ... ok
+test_non_mobile_action_no_mobile_metadata (test_v013.Notification.test_non_mobile_action_no_mobile_metadata) ... ok
+test_old_config_without_dashboard (test_v013.Notification.test_old_config_without_dashboard) ... ok
+test_optional_name (test_v013.Notification.test_optional_name) ... ok
+test_valid_paths (test_v013.Notification.test_valid_paths) ... ok
+test_disable_overrides_existing_base_and_options (test_v014.NotificationPicker.test_disable_overrides_existing_base_and_options) ... ok
+test_existing_entity_selected (test_v014.NotificationPicker.test_existing_entity_selected) ... ok
+test_legacy_conflict_resolves_to_existing_runtime_preference (test_v014.NotificationPicker.test_legacy_conflict_resolves_to_existing_runtime_preference) ... ok
+test_malformed_targets_not_accepted (test_v014.NotificationPicker.test_malformed_targets_not_accepted) ... ok
+test_no_targets_still_allows_disabling (test_v014.NotificationPicker.test_no_targets_still_allows_disabling) ... ok
+test_only_saved_missing_target_remains_listed (test_v014.NotificationPicker.test_only_saved_missing_target_remains_listed) ... ok
+test_same_id_is_not_confused (test_v014.NotificationPicker.test_same_id_is_not_confused) ... ok
+test_switch_from_entity_to_mobile_action (test_v014.NotificationPicker.test_switch_from_entity_to_mobile_action) ... ok
+test_switch_from_mobile_action_to_entity (test_v014.NotificationPicker.test_switch_from_mobile_action_to_entity) ... ok
+test_all_translation_keys_match (test_v015.Recovery.test_all_translation_keys_match) ... ok
+test_different_id_no_merge (test_v015.Recovery.test_different_id_no_merge) ... ok
+test_initial_partial_and_aborted (test_v015.Recovery.test_initial_partial_and_aborted) ... ok
+test_matched_id_restart (test_v015.Recovery.test_matched_id_restart) ... ok
+test_meter_gap_persists (test_v015.Recovery.test_meter_gap_persists) ... ok
+test_off_separate_and_legacy (test_v015.Recovery.test_off_separate_and_legacy) ... ok
+test_reset_prevents_restore (test_v015.Recovery.test_reset_prevents_restore) ... ok
+test_stale_id_not_attached_to_new_job (test_v015.Recovery.test_stale_id_not_attached_to_new_job) ... ok
+test_test_notification_language (test_v015.Recovery.test_test_notification_language) ... ok
+test_adapter_does_not_invalidate_provisional_id (test_v016.AdapterRegression.test_adapter_does_not_invalidate_provisional_id) ... ok
+test_abort_after_corrected_id (test_v016.RepeatedPrint.test_abort_after_corrected_id) ... ok
+test_diagnostics_no_identifiers_and_bounded (test_v016.RepeatedPrint.test_diagnostics_no_identifiers_and_bounded) ... ok
+test_late_change_still_conservative (test_v016.RepeatedPrint.test_late_change_still_conservative) ... ok
+test_legacy_offline_default_only (test_v016.RepeatedPrint.test_legacy_offline_default_only) ... ok
+test_notification_brand_and_link (test_v016.RepeatedPrint.test_notification_brand_and_link) ... ok
+test_previous_id_lingers_then_updates (test_v016.RepeatedPrint.test_previous_id_lingers_then_updates) ... ok
+test_restart_before_id_stabilization_not_assumed_complete (test_v016.RepeatedPrint.test_restart_before_id_stabilization_not_assumed_complete) ... ok
+test_times_and_balance (test_v016.RepeatedPrint.test_times_and_balance) ... ok
+test_timestamp_from_previous_print_even_without_last_id (test_v016.RepeatedPrint.test_timestamp_from_previous_print_even_without_last_id) ... ok
+test_transient_id_during_start_no_spurious_outcome (test_v016.RepeatedPrint.test_transient_id_during_start_no_spurious_outcome) ... ok
+test_valid_restart_after_correction (test_v016.RepeatedPrint.test_valid_restart_after_correction) ... ok
+test_off_event_and_stale_status_on_power_up (test_v017.Adapter.test_off_event_and_stale_status_on_power_up) ... ok
+test_options_preserve_manual_and_clear_switch (test_v017.Flow.test_options_preserve_manual_and_clear_switch) ... ok
+test_read_only_flow_source_and_automatic_options (test_v017.Flow.test_read_only_flow_source_and_automatic_options) ... ok
+test_unknown_enum_requires_mapping (test_v017.Flow.test_unknown_enum_requires_mapping) ... ok
+test_wizard_normal_and_retry (test_v017.Flow.test_wizard_normal_and_retry) ... ok
+test_power_off_during_job_is_not_success (test_v017.Profiles.test_power_off_during_job_is_not_success) ... ok
+test_power_switch_priority (test_v017.Profiles.test_power_switch_priority) ... ok
+test_preserve_old_custom (test_v017.Profiles.test_preserve_old_custom) ... ok
+test_preset_and_unknown (test_v017.Profiles.test_preset_and_unknown) ... ok
+test_switch_accounting_at_transition (test_v017.Profiles.test_switch_accounting_at_transition) ... ok
+test_parallel_entries (test_v017.Resources.test_parallel_entries) ... ok
+test_register_once_and_idempotent (test_v017.Resources.test_register_once_and_idempotent) ... ok
+test_upgrade_duplicate_and_unrelated_url (test_v017.Resources.test_upgrade_duplicate_and_unrelated_url) ... ok
+test_yaml_mode_no_write (test_v017.Resources.test_yaml_mode_no_write) ... ok
+test_all_flow_steps_and_error_keys (test_v017.Translations.test_all_flow_steps_and_error_keys) ... ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 0.032s
+
+OK
+Card markup checks passed (6 modes, escaping, missing values, totals).
+v0.1.1: precision, euro, price, ISO week, aggregate, chart and CSV checks passed.
+v0.1.2: live forecast, invalid job, comparison, operating times, percentage, metadata and CSV escape passed.
+v0.1.5: partial history, CSV exclusion and language fallback checks passed.
+v0.1.6: operating/observed time, comparison and translation checks passed.
+v0.1.7: energy-share label, no legacy version notices, single/multi-printer detail headers.

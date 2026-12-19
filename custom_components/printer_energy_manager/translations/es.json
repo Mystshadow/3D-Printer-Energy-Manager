@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Añadir impresora 3D",
+        "description": "Enciende la impresora y el medidor. Espera a que los sensores estén disponibles. No es necesario imprimir.",
+        "data": {
+          "name": "Nombre de impresora",
+          "status_entity": "Sensor de estado de impresión",
+          "status_profile": "Perfil de estados",
+          "switch_entity": "Interruptor de alimentación (opcional)"
+        },
+        "data_description": {
+          "status_entity": "Selecciona el sensor que indica impresión, reposo, finalización y errores.",
+          "switch_entity": "Selecciona el enchufe de la impresora. Solo se lee, nunca se controla."
+        }
+      },
+      "mapping": {
+        "title": "Asignación de estados",
+        "description": "Estado actual: {current}. Estados disponibles: {states}. Sin asignar: {unmapped}. Usa estados internos separados por comas. Los desconocidos quedan sin asignar.",
+        "data": {
+          "active_states": "Estados impresión / preparación / pausa (separados por comas)",
+          "finish_states": "Estados de finalización correcta",
+          "idle_states": "Estados inactivo / espera",
+          "failed_states": "Estados fallido / cancelado",
+          "off_states": "Estados explícitos de apagado (opcionales, separados por comas)"
+        },
+        "data_description": {
+          "off_states": "Sin conexión no se asigna por defecto. Usa solo estados que indiquen un apagado real."
+        }
+      },
+      "energy": {
+        "title": "Medición de energía",
+        "description": "Selecciona un medidor acumulativo y, opcionalmente, un sensor de potencia.",
+        "data": {
+          "energy_entity": "Contador eléctrico acumulativo",
+          "power_entity": "Sensor de potencia (opcional)",
+          "price": "Precio por kWh (moneda de Home Assistant)",
+          "precision": "Decimales (kWh y costes)"
+        },
+        "data_description": {
+          "energy_entity": "Medidor acumulativo en Wh, kWh o MWh, no potencia instantánea en vatios."
+        }
+      },
+      "details": {
+        "title": "Información de impresión",
+        "description": "Todos los campos son opcionales. Un ID estable permite reanudar tras reiniciar.",
+        "data": {
+          "name_entity": "Nombre de impresión (opcional)",
+          "remaining_entity": "Sensor de tiempo restante (opcional, s/min/h/d)",
+          "job_id_entity": "Sensor de ID único de trabajo (opcional)"
+        },
+        "data_description": {
+          "job_id_entity": "Elige un valor único por impresión que no cambie durante esta ni tras reinicios. Para Bambu Lab, prueba el sensor de hora de inicio y verifica que sea estable y distinto para cada impresión."
+        }
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "description": "Elige un destino o ninguna notificación. Tras configurar, usa el botón de prueba del dispositivo.",
+        "data": {
+          "notify_target": "Destino de notificación",
+          "notify_dashboard_path": "Ruta del panel (opcional)"
+        },
+        "data_description": {}
+      },
+      "confirm": {
+        "title": "Confirmar configuración",
+        "description": "Impresora: {name}\nEstado: {status}\nMedidor: {energy}\nPotencia: {power}\nInterruptor: {switch}\nID: {job}\n\nConfirma la selección. El recurso del panel se registra automáticamente si se gestiona desde la interfaz."
+      }
+    },
+    "error": {
+      "empty_name": "Introduce un nombre.",
+      "invalid_states": "Los grupos obligatorios no pueden estar vacíos ni solaparse. Unknown y unavailable están reservados.",
+      "invalid_energy_unit": "Usa un sensor en Wh, kWh o MWh.",
+      "not_cumulative": "Usa un sensor acumulativo con clase total o total_increasing.",
+      "invalid_power_unit": "Usa un sensor en W o kW.",
+      "invalid_notify_action": "Selecciona un destino de la lista.",
+      "invalid_dashboard_path": "Introduce una ruta interna que empiece por / o déjala vacía.",
+      "printer_unavailable": "Enciende la impresora y espera un estado válido. Inténtalo de nuevo.",
+      "sensor_unavailable": "El sensor todavía no ofrece una medición válida. Comprueba la conexión e inténtalo de nuevo.",
+      "switch_not_on": "El interruptor seleccionado debe estar encendido y disponible.",
+      "status_not_mapped": "Asigna el estado actual a un grupo."
+    },
+    "abort": {
+      "already_configured": "Este contador ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ajustes",
+        "description": "Los precios solo se aplican al nuevo consumo. Cambia la asignación preferiblemente en reposo.",
+        "data": {
+          "price": "Precio por kWh (moneda de Home Assistant)",
+          "precision": "Decimales (kWh y costes)",
+          "switch_entity": "Interruptor de alimentación (opcional)",
+          "status_profile": "Perfil de estados",
+          "name_entity": "Nombre de impresión (opcional)",
+          "remaining_entity": "Sensor de tiempo restante (opcional, s/min/h/d)",
+          "job_id_entity": "Sensor de ID único de trabajo (opcional)",
+          "notify_target": "Destino de notificación",
+          "notify_dashboard_path": "Ruta del panel (opcional)"
+        },
+        "data_description": {
+          "switch_entity": "Selecciona el enchufe de la impresora. Solo se lee, nunca se controla.",
+          "job_id_entity": "Elige un valor único por impresión que no cambie durante esta ni tras reinicios. Para Bambu Lab, prueba el sensor de hora de inicio y verifica que sea estable y distinto para cada impresión."
+        }
+      },
+      "mapping": {
+        "title": "Asignación de estados",
+        "description": "Estado actual: {current}. Estados disponibles: {states}. Sin asignar: {unmapped}. Usa estados internos separados por comas. Los desconocidos quedan sin asignar.",
+        "data": {
+          "active_states": "Estados impresión / preparación / pausa (separados por comas)",
+          "finish_states": "Estados de finalización correcta",
+          "idle_states": "Estados inactivo / espera",
+          "failed_states": "Estados fallido / cancelado",
+          "off_states": "Estados explícitos de apagado (opcionales, separados por comas)"
+        },
+        "data_description": {
+          "off_states": "Sin conexión no se asigna por defecto. Usa solo estados que indiquen un apagado real."
+        }
+      }
+    },
+    "error": {
+      "empty_name": "Introduce un nombre.",
+      "invalid_states": "Los grupos obligatorios no pueden estar vacíos ni solaparse. Unknown y unavailable están reservados.",
+      "invalid_energy_unit": "Usa un sensor en Wh, kWh o MWh.",
+      "not_cumulative": "Usa un sensor acumulativo con clase total o total_increasing.",
+      "invalid_power_unit": "Usa un sensor en W o kW.",
+      "invalid_notify_action": "Selecciona un destino de la lista.",
+      "invalid_dashboard_path": "Introduce una ruta interna que empiece por / o déjala vacía.",
+      "printer_unavailable": "Enciende la impresora y espera un estado válido. Inténtalo de nuevo.",
+      "sensor_unavailable": "El sensor todavía no ofrece una medición válida. Comprueba la conexión e inténtalo de nuevo.",
+      "switch_not_on": "El interruptor seleccionado debe estar encendido y disponible.",
+      "status_not_mapped": "Asigna el estado actual a un grupo."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "summary": {
+        "name": "Energía de impresoras"
+      },
+      "power": {
+        "name": "Potencia"
+      },
+      "lifetime_kwh": {
+        "name": "Desde instalación · Energía"
+      },
+      "lifetime_cost": {
+        "name": "Desde instalación · Coste"
+      },
+      "lifetime_standby": {
+        "name": "Desde instalación · Energía en espera"
+      },
+      "lifetime_standby_cost": {
+        "name": "Desde instalación · Energía en espera · Coste"
+      },
+      "lifetime_print": {
+        "name": "Desde instalación · Imprimiendo · Energía"
+      },
+      "lifetime_unknown": {
+        "name": "Desde instalación · Sin asignar · Energía"
+      },
+      "meter_total": {
+        "name": "Lectura del contador"
+      },
+      "job_kwh": {
+        "name": "Impresión actual · Energía"
+      },
+      "job_cost": {
+        "name": "Impresión actual · Coste"
+      },
+      "last_kwh": {
+        "name": "Última impresión medida completa · Energía"
+      },
+      "last_cost": {
+        "name": "Última impresión medida completa · Coste"
+      },
+      "last_watts": {
+        "name": "Última impresión medida completa · Potencia media"
+      },
+      "last_seconds": {
+        "name": "Última impresión medida completa · Duración de impresión"
+      },
+      "day_kwh": {
+        "name": "Día · Energía"
+      },
+      "day_cost": {
+        "name": "Día · Coste"
+      },
+      "day_standby": {
+        "name": "Día · Energía en espera"
+      },
+      "day_print": {
+        "name": "Día · Imprimiendo · Energía"
+      },
+      "day_jobs": {
+        "name": "Día · Impresiones completadas"
+      },
+      "day_avg_kwh": {
+        "name": "Día · Energía media / impresión"
+      },
+      "day_avg_cost": {
+        "name": "Día · Coste medio / impresión"
+      },
+      "week_kwh": {
+        "name": "Semana · Energía"
+      },
+      "week_cost": {
+        "name": "Semana · Coste"
+      },
+      "week_standby": {
+        "name": "Semana · Energía en espera"
+      },
+      "week_print": {
+        "name": "Semana · Imprimiendo · Energía"
+      },
+      "week_jobs": {
+        "name": "Semana · Impresiones completadas"
+      },
+      "week_avg_kwh": {
+        "name": "Semana · Energía media / impresión"
+      },
+      "week_avg_cost": {
+        "name": "Semana · Coste medio / impresión"
+      },
+      "month_kwh": {
+        "name": "Mes · Energía"
+      },
+      "month_cost": {
+        "name": "Mes · Coste"
+      },
+      "month_standby": {
+        "name": "Mes · Energía en espera"
+      },
+      "month_print": {
+        "name": "Mes · Imprimiendo · Energía"
+      },
+      "month_jobs": {
+        "name": "Mes · Impresiones completadas"
+      },
+      "month_avg_kwh": {
+        "name": "Mes · Energía media / impresión"
+      },
+      "month_avg_cost": {
+        "name": "Mes · Coste medio / impresión"
+      },
+      "year_kwh": {
+        "name": "Año · Energía"
+      },
+      "year_cost": {
+        "name": "Año · Coste"
+      },
+      "year_standby": {
+        "name": "Año · Energía en espera"
+      },
+      "year_print": {
+        "name": "Año · Imprimiendo · Energía"
+      },
+      "year_jobs": {
+        "name": "Año · Impresiones completadas"
+      },
+      "year_avg_kwh": {
+        "name": "Año · Energía media / impresión"
+      },
+      "year_avg_cost": {
+        "name": "Año · Coste medio / impresión"
+      },
+      "job_seconds": {
+        "name": "Impresión actual · Duración de impresión"
+      },
+      "job_watts": {
+        "name": "Impresión actual · Potencia media"
+      },
+      "job_cost_hour": {
+        "name": "Impresión actual · Coste por hora de impresión"
+      },
+      "job_predicted_kwh": {
+        "name": "Energía total estimada"
+      },
+      "job_predicted_cost": {
+        "name": "Coste total estimado"
+      },
+      "job_remaining_seconds": {
+        "name": "Impresión actual · Tiempo restante"
+      },
+      "job_name": {
+        "name": "Impresión actual · Nombre de impresión"
+      },
+      "last_name": {
+        "name": "Última impresión medida completa · Nombre de impresión"
+      },
+      "day_print_seconds": {
+        "name": "Día · Tiempo de impresión"
+      },
+      "day_standby_seconds": {
+        "name": "Día · Tiempo en espera"
+      },
+      "day_unknown_seconds": {
+        "name": "Día · Tiempo sin asignar"
+      },
+      "day_standby_watts": {
+        "name": "Día · Potencia media en espera"
+      },
+      "day_print_cost_hour": {
+        "name": "Día · Impresión: coste/h"
+      },
+      "week_print_seconds": {
+        "name": "Semana · Tiempo de impresión"
+      },
+      "week_standby_seconds": {
+        "name": "Semana · Tiempo en espera"
+      },
+      "week_unknown_seconds": {
+        "name": "Semana · Tiempo sin asignar"
+      },
+      "week_standby_watts": {
+        "name": "Semana · Potencia media en espera"
+      },
+      "week_print_cost_hour": {
+        "name": "Semana · Impresión: coste/h"
+      },
+      "month_print_seconds": {
+        "name": "Mes · Tiempo de impresión"
+      },
+      "month_standby_seconds": {
+        "name": "Mes · Tiempo en espera"
+      },
+      "month_unknown_seconds": {
+        "name": "Mes · Tiempo sin asignar"
+      },
+      "month_standby_watts": {
+        "name": "Mes · Potencia media en espera"
+      },
+      "month_print_cost_hour": {
+        "name": "Mes · Impresión: coste/h"
+      },
+      "year_print_seconds": {
+        "name": "Año · Tiempo de impresión"
+      },
+      "year_standby_seconds": {
+        "name": "Año · Tiempo en espera"
+      },
+      "year_unknown_seconds": {
+        "name": "Año · Tiempo sin asignar"
+      },
+      "year_standby_watts": {
+        "name": "Año · Potencia media en espera"
+      },
+      "year_print_cost_hour": {
+        "name": "Año · Impresión: coste/h"
+      },
+      "lifetime_print_seconds": {
+        "name": "Desde instalación · Tiempo de impresión"
+      },
+      "lifetime_standby_seconds": {
+        "name": "Desde instalación · Tiempo en espera"
+      },
+      "lifetime_unknown_seconds": {
+        "name": "Desde instalación · Tiempo sin asignar"
+      },
+      "lifetime_standby_watts": {
+        "name": "Desde instalación · Potencia media en espera"
+      },
+      "lifetime_print_cost_hour": {
+        "name": "Desde instalación · Impresión: coste/h"
+      },
+      "day_off": {
+        "name": "Día · Apagado · Energía"
+      },
+      "day_off_cost": {
+        "name": "Día · Apagado · Coste"
+      },
+      "day_off_seconds": {
+        "name": "Día · Tiempo apagado"
+      },
+      "day_completed_jobs": {
+        "name": "Día · Impresiones completadas"
+      },
+      "day_incomplete_jobs": {
+        "name": "Día · Mediciones incompletas"
+      },
+      "day_aborted_jobs": {
+        "name": "Día · Impresiones interrumpidas"
+      },
+      "day_interrupted_jobs": {
+        "name": "Día · Resultado no confirmado"
+      },
+      "week_off": {
+        "name": "Semana · Apagado · Energía"
+      },
+      "week_off_cost": {
+        "name": "Semana · Apagado · Coste"
+      },
+      "week_off_seconds": {
+        "name": "Semana · Tiempo apagado"
+      },
+      "week_completed_jobs": {
+        "name": "Semana · Impresiones completadas"
+      },
+      "week_incomplete_jobs": {
+        "name": "Semana · Mediciones incompletas"
+      },
+      "week_aborted_jobs": {
+        "name": "Semana · Impresiones interrumpidas"
+      },
+      "week_interrupted_jobs": {
+        "name": "Semana · Resultado no confirmado"
+      },
+      "month_off": {
+        "name": "Mes · Apagado · Energía"
+      },
+      "month_off_cost": {
+        "name": "Mes · Apagado · Coste"
+      },
+      "month_off_seconds": {
+        "name": "Mes · Tiempo apagado"
+      },
+      "month_completed_jobs": {
+        "name": "Mes · Impresiones completadas"
+      },
+      "month_incomplete_jobs": {
+        "name": "Mes · Mediciones incompletas"
+      },
+      "month_aborted_jobs": {
+        "name": "Mes · Impresiones interrumpidas"
+      },
+      "month_interrupted_jobs": {
+        "name": "Mes · Resultado no confirmado"
+      },
+      "year_off": {
+        "name": "Año · Apagado · Energía"
+      },
+      "year_off_cost": {
+        "name": "Año · Apagado · Coste"
+      },
+      "year_off_seconds": {
+        "name": "Año · Tiempo apagado"
+      },
+      "year_completed_jobs": {
+        "name": "Año · Impresiones completadas"
+      },
+      "year_incomplete_jobs": {
+        "name": "Año · Mediciones incompletas"
+      },
+      "year_aborted_jobs": {
+        "name": "Año · Impresiones interrumpidas"
+      },
+      "year_interrupted_jobs": {
+        "name": "Año · Resultado no confirmado"
+      },
+      "lifetime_off": {
+        "name": "Desde instalación · Apagado · Energía"
+      },
+      "lifetime_off_cost": {
+        "name": "Desde instalación · Apagado · Coste"
+      },
+      "lifetime_off_seconds": {
+        "name": "Desde instalación · Tiempo apagado"
+      },
+      "lifetime_completed_jobs": {
+        "name": "Desde instalación · Impresiones completadas"
+      },
+      "lifetime_incomplete_jobs": {
+        "name": "Desde instalación · Mediciones incompletas"
+      },
+      "lifetime_aborted_jobs": {
+        "name": "Desde instalación · Impresiones interrumpidas"
+      },
+      "lifetime_interrupted_jobs": {
+        "name": "Desde instalación · Resultado no confirmado"
+      },
+      "day_operating_seconds": {
+        "name": "Día · Tiempo total de funcionamiento"
+      },
+      "day_observed_seconds": {
+        "name": "Día · Tiempo total observado"
+      },
+      "week_operating_seconds": {
+        "name": "Semana · Tiempo total de funcionamiento"
+      },
+      "week_observed_seconds": {
+        "name": "Semana · Tiempo total observado"
+      },
+      "month_operating_seconds": {
+        "name": "Mes · Tiempo total de funcionamiento"
+      },
+      "month_observed_seconds": {
+        "name": "Mes · Tiempo total observado"
+      },
+      "year_operating_seconds": {
+        "name": "Año · Tiempo total de funcionamiento"
+      },
+      "year_observed_seconds": {
+        "name": "Año · Tiempo total observado"
+      },
+      "lifetime_operating_seconds": {
+        "name": "Desde instalación · Tiempo total de funcionamiento"
+      },
+      "lifetime_observed_seconds": {
+        "name": "Desde instalación · Tiempo total observado"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Probar notificación"
+      }
+    }
+  },
+  "selector": {
+    "status_profile": {
+      "options": {
+        "auto": "Automático (recomendado)",
+        "bambu": "Bambu Lab",
+        "custom": "Personalizado"
+      }
+    }
+  }
+}

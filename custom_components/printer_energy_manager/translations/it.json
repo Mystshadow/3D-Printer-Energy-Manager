@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aggiungi stampante 3D",
+        "description": "Accendi la stampante e il contatore. Attendi che i sensori siano disponibili. Non è necessario stampare.",
+        "data": {
+          "name": "Nome stampante",
+          "status_entity": "Sensore stato stampa",
+          "status_profile": "Profilo degli stati",
+          "switch_entity": "Interruttore di alimentazione (opzionale)"
+        },
+        "data_description": {
+          "status_entity": "Seleziona il sensore che segnala stampa, inattività, completamento ed errori.",
+          "switch_entity": "Seleziona la presa della stampante. Solo lettura, nessun comando."
+        }
+      },
+      "mapping": {
+        "title": "Associazione degli stati",
+        "description": "Stato attuale: {current}. Stati disponibili: {states}. Non assegnati: {unmapped}. Usa gli stati interni separati da virgole. Gli sconosciuti restano non assegnati.",
+        "data": {
+          "active_states": "Stati stampa / preparazione / pausa (separati da virgola)",
+          "finish_states": "Stati di completamento",
+          "idle_states": "Stati inattivo / standby",
+          "failed_states": "Stati fallito / annullato",
+          "off_states": "Stati spento espliciti (facoltativi, separati da virgola)"
+        },
+        "data_description": {
+          "off_states": "Offline non assegnato per impostazione predefinita. Usa solo stati che indicano uno spegnimento effettivo."
+        }
+      },
+      "energy": {
+        "title": "Misurazione dell’energia",
+        "description": "Seleziona un contatore cumulativo e facoltativamente un sensore di potenza.",
+        "data": {
+          "energy_entity": "Contatore elettrico cumulativo",
+          "power_entity": "Sensore potenza (facoltativo)",
+          "price": "Prezzo per kWh (valuta Home Assistant)",
+          "precision": "Decimali (kWh e costi)"
+        },
+        "data_description": {
+          "energy_entity": "Contatore cumulativo in Wh, kWh o MWh, non potenza istantanea in watt."
+        }
+      },
+      "details": {
+        "title": "Informazioni di stampa",
+        "description": "Tutti i campi sono facoltativi. Un ID stabile consente la ripresa dopo il riavvio.",
+        "data": {
+          "name_entity": "Nome stampa (facoltativo)",
+          "remaining_entity": "Sensore tempo rimanente (facoltativo, s/min/h/d)",
+          "job_id_entity": "Sensore ID univoco lavoro (facoltativo)"
+        },
+        "data_description": {
+          "job_id_entity": "Scegli un valore univoco per stampa, stabile durante la stampa e dopo i riavvii. Per Bambu Lab, prova il sensore dell’ora di inizio e verifica che sia stabile e diverso per ogni stampa."
+        }
+      },
+      "notifications": {
+        "title": "Notifiche",
+        "description": "Scegli una destinazione o nessuna notifica. Dopo la configurazione usa il pulsante di prova del dispositivo.",
+        "data": {
+          "notify_target": "Destinazione notifica",
+          "notify_dashboard_path": "Percorso dashboard (facoltativo)"
+        },
+        "data_description": {}
+      },
+      "confirm": {
+        "title": "Conferma configurazione",
+        "description": "Stampante: {name}\nStato: {status}\nContatore: {energy}\nPotenza: {power}\nInterruttore: {switch}\nID: {job}\n\nConferma la selezione. La risorsa della dashboard viene registrata automaticamente se gestita dall’interfaccia."
+      }
+    },
+    "error": {
+      "empty_name": "Inserisci un nome.",
+      "invalid_states": "I gruppi obbligatori devono essere non vuoti e distinti. Unknown e unavailable sono riservati.",
+      "invalid_energy_unit": "Usa un sensore in Wh, kWh o MWh.",
+      "not_cumulative": "Usa un sensore cumulativo con classe total o total_increasing.",
+      "invalid_power_unit": "Usa un sensore in W o kW.",
+      "invalid_notify_action": "Seleziona una destinazione dall’elenco.",
+      "invalid_dashboard_path": "Inserisci un percorso interno che inizi con / o lascialo vuoto.",
+      "printer_unavailable": "Accendi la stampante e attendi uno stato valido. Riprova.",
+      "sensor_unavailable": "Il sensore non fornisce ancora una misura valida. Controlla la connessione e riprova.",
+      "switch_not_on": "L’interruttore selezionato deve essere acceso e disponibile.",
+      "status_not_mapped": "Assegna lo stato attuale a un gruppo."
+    },
+    "abort": {
+      "already_configured": "Questo contatore è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni",
+        "description": "I prezzi si applicano solo ai nuovi consumi. Modifica gli stati preferibilmente a riposo.",
+        "data": {
+          "price": "Prezzo per kWh (valuta Home Assistant)",
+          "precision": "Decimali (kWh e costi)",
+          "switch_entity": "Interruttore di alimentazione (opzionale)",
+          "status_profile": "Profilo degli stati",
+          "name_entity": "Nome stampa (facoltativo)",
+          "remaining_entity": "Sensore tempo rimanente (facoltativo, s/min/h/d)",
+          "job_id_entity": "Sensore ID univoco lavoro (facoltativo)",
+          "notify_target": "Destinazione notifica",
+          "notify_dashboard_path": "Percorso dashboard (facoltativo)"
+        },
+        "data_description": {
+          "switch_entity": "Seleziona la presa della stampante. Solo lettura, nessun comando.",
+          "job_id_entity": "Scegli un valore univoco per stampa, stabile durante la stampa e dopo i riavvii. Per Bambu Lab, prova il sensore dell’ora di inizio e verifica che sia stabile e diverso per ogni stampa."
+        }
+      },
+      "mapping": {
+        "title": "Associazione degli stati",
+        "description": "Stato attuale: {current}. Stati disponibili: {states}. Non assegnati: {unmapped}. Usa gli stati interni separati da virgole. Gli sconosciuti restano non assegnati.",
+        "data": {
+          "active_states": "Stati stampa / preparazione / pausa (separati da virgola)",
+          "finish_states": "Stati di completamento",
+          "idle_states": "Stati inattivo / standby",
+          "failed_states": "Stati fallito / annullato",
+          "off_states": "Stati spento espliciti (facoltativi, separati da virgola)"
+        },
+        "data_description": {
+          "off_states": "Offline non assegnato per impostazione predefinita. Usa solo stati che indicano uno spegnimento effettivo."
+        }
+      }
+    },
+    "error": {
+      "empty_name": "Inserisci un nome.",
+      "invalid_states": "I gruppi obbligatori devono essere non vuoti e distinti. Unknown e unavailable sono riservati.",
+      "invalid_energy_unit": "Usa un sensore in Wh, kWh o MWh.",
+      "not_cumulative": "Usa un sensore cumulativo con classe total o total_increasing.",
+      "invalid_power_unit": "Usa un sensore in W o kW.",
+      "invalid_notify_action": "Seleziona una destinazione dall’elenco.",
+      "invalid_dashboard_path": "Inserisci un percorso interno che inizi con / o lascialo vuoto.",
+      "printer_unavailable": "Accendi la stampante e attendi uno stato valido. Riprova.",
+      "sensor_unavailable": "Il sensore non fornisce ancora una misura valida. Controlla la connessione e riprova.",
+      "switch_not_on": "L’interruttore selezionato deve essere acceso e disponibile.",
+      "status_not_mapped": "Assegna lo stato attuale a un gruppo."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "summary": {
+        "name": "Energia stampanti"
+      },
+      "power": {
+        "name": "Potenza"
+      },
+      "lifetime_kwh": {
+        "name": "Dall’installazione · Energia"
+      },
+      "lifetime_cost": {
+        "name": "Dall’installazione · Costo"
+      },
+      "lifetime_standby": {
+        "name": "Dall’installazione · Energia in standby"
+      },
+      "lifetime_standby_cost": {
+        "name": "Dall’installazione · Energia in standby · Costo"
+      },
+      "lifetime_print": {
+        "name": "Dall’installazione · Stampa · Energia"
+      },
+      "lifetime_unknown": {
+        "name": "Dall’installazione · Non assegnato · Energia"
+      },
+      "meter_total": {
+        "name": "Lettura contatore"
+      },
+      "job_kwh": {
+        "name": "Stampa in corso · Energia"
+      },
+      "job_cost": {
+        "name": "Stampa in corso · Costo"
+      },
+      "last_kwh": {
+        "name": "Ultima stampa misurata per intero · Energia"
+      },
+      "last_cost": {
+        "name": "Ultima stampa misurata per intero · Costo"
+      },
+      "last_watts": {
+        "name": "Ultima stampa misurata per intero · Potenza media"
+      },
+      "last_seconds": {
+        "name": "Ultima stampa misurata per intero · Durata stampa"
+      },
+      "day_kwh": {
+        "name": "Giorno · Energia"
+      },
+      "day_cost": {
+        "name": "Giorno · Costo"
+      },
+      "day_standby": {
+        "name": "Giorno · Energia in standby"
+      },
+      "day_print": {
+        "name": "Giorno · Stampa · Energia"
+      },
+      "day_jobs": {
+        "name": "Giorno · Stampe completate"
+      },
+      "day_avg_kwh": {
+        "name": "Giorno · Energia media / stampa"
+      },
+      "day_avg_cost": {
+        "name": "Giorno · Costo medio / stampa"
+      },
+      "week_kwh": {
+        "name": "Settimana · Energia"
+      },
+      "week_cost": {
+        "name": "Settimana · Costo"
+      },
+      "week_standby": {
+        "name": "Settimana · Energia in standby"
+      },
+      "week_print": {
+        "name": "Settimana · Stampa · Energia"
+      },
+      "week_jobs": {
+        "name": "Settimana · Stampe completate"
+      },
+      "week_avg_kwh": {
+        "name": "Settimana · Energia media / stampa"
+      },
+      "week_avg_cost": {
+        "name": "Settimana · Costo medio / stampa"
+      },
+      "month_kwh": {
+        "name": "Mese · Energia"
+      },
+      "month_cost": {
+        "name": "Mese · Costo"
+      },
+      "month_standby": {
+        "name": "Mese · Energia in standby"
+      },
+      "month_print": {
+        "name": "Mese · Stampa · Energia"
+      },
+      "month_jobs": {
+        "name": "Mese · Stampe completate"
+      },
+      "month_avg_kwh": {
+        "name": "Mese · Energia media / stampa"
+      },
+      "month_avg_cost": {
+        "name": "Mese · Costo medio / stampa"
+      },
+      "year_kwh": {
+        "name": "Anno · Energia"
+      },
+      "year_cost": {
+        "name": "Anno · Costo"
+      },
+      "year_standby": {
+        "name": "Anno · Energia in standby"
+      },
+      "year_print": {
+        "name": "Anno · Stampa · Energia"
+      },
+      "year_jobs": {
+        "name": "Anno · Stampe completate"
+      },
+      "year_avg_kwh": {
+        "name": "Anno · Energia media / stampa"
+      },
+      "year_avg_cost": {
+        "name": "Anno · Costo medio / stampa"
+      },
+      "job_seconds": {
+        "name": "Stampa in corso · Durata stampa"
+      },
+      "job_watts": {
+        "name": "Stampa in corso · Potenza media"
+      },
+      "job_cost_hour": {
+        "name": "Stampa in corso · Costo per ora di stampa"
+      },
+      "job_predicted_kwh": {
+        "name": "Energia totale stimata"
+      },
+      "job_predicted_cost": {
+        "name": "Costo totale stimato"
+      },
+      "job_remaining_seconds": {
+        "name": "Stampa in corso · Tempo rimanente"
+      },
+      "job_name": {
+        "name": "Stampa in corso · Nome stampa"
+      },
+      "last_name": {
+        "name": "Ultima stampa misurata per intero · Nome stampa"
+      },
+      "day_print_seconds": {
+        "name": "Giorno · Tempo di stampa"
+      },
+      "day_standby_seconds": {
+        "name": "Giorno · Tempo in standby"
+      },
+      "day_unknown_seconds": {
+        "name": "Giorno · Tempo non assegnato"
+      },
+      "day_standby_watts": {
+        "name": "Giorno · Potenza media in standby"
+      },
+      "day_print_cost_hour": {
+        "name": "Giorno · Stampa: costo/h"
+      },
+      "week_print_seconds": {
+        "name": "Settimana · Tempo di stampa"
+      },
+      "week_standby_seconds": {
+        "name": "Settimana · Tempo in standby"
+      },
+      "week_unknown_seconds": {
+        "name": "Settimana · Tempo non assegnato"
+      },
+      "week_standby_watts": {
+        "name": "Settimana · Potenza media in standby"
+      },
+      "week_print_cost_hour": {
+        "name": "Settimana · Stampa: costo/h"
+      },
+      "month_print_seconds": {
+        "name": "Mese · Tempo di stampa"
+      },
+      "month_standby_seconds": {
+        "name": "Mese · Tempo in standby"
+      },
+      "month_unknown_seconds": {
+        "name": "Mese · Tempo non assegnato"
+      },
+      "month_standby_watts": {
+        "name": "Mese · Potenza media in standby"
+      },
+      "month_print_cost_hour": {
+        "name": "Mese · Stampa: costo/h"
+      },
+      "year_print_seconds": {
+        "name": "Anno · Tempo di stampa"
+      },
+      "year_standby_seconds": {
+        "name": "Anno · Tempo in standby"
+      },
+      "year_unknown_seconds": {
+        "name": "Anno · Tempo non assegnato"
+      },
+      "year_standby_watts": {
+        "name": "Anno · Potenza media in standby"
+      },
+      "year_print_cost_hour": {
+        "name": "Anno · Stampa: costo/h"
+      },
+      "lifetime_print_seconds": {
+        "name": "Dall’installazione · Tempo di stampa"
+      },
+      "lifetime_standby_seconds": {
+        "name": "Dall’installazione · Tempo in standby"
+      },
+      "lifetime_unknown_seconds": {
+        "name": "Dall’installazione · Tempo non assegnato"
+      },
+      "lifetime_standby_watts": {
+        "name": "Dall’installazione · Potenza media in standby"
+      },
+      "lifetime_print_cost_hour": {
+        "name": "Dall’installazione · Stampa: costo/h"
+      },
+      "day_off": {
+        "name": "Giorno · Spento · Energia"
+      },
+      "day_off_cost": {
+        "name": "Giorno · Spento · Costo"
+      },
+      "day_off_seconds": {
+        "name": "Giorno · Tempo spento"
+      },
+      "day_completed_jobs": {
+        "name": "Giorno · Stampe completate"
+      },
+      "day_incomplete_jobs": {
+        "name": "Giorno · Misure incomplete"
+      },
+      "day_aborted_jobs": {
+        "name": "Giorno · Stampe interrotte"
+      },
+      "day_interrupted_jobs": {
+        "name": "Giorno · Esito non confermato"
+      },
+      "week_off": {
+        "name": "Settimana · Spento · Energia"
+      },
+      "week_off_cost": {
+        "name": "Settimana · Spento · Costo"
+      },
+      "week_off_seconds": {
+        "name": "Settimana · Tempo spento"
+      },
+      "week_completed_jobs": {
+        "name": "Settimana · Stampe completate"
+      },
+      "week_incomplete_jobs": {
+        "name": "Settimana · Misure incomplete"
+      },
+      "week_aborted_jobs": {
+        "name": "Settimana · Stampe interrotte"
+      },
+      "week_interrupted_jobs": {
+        "name": "Settimana · Esito non confermato"
+      },
+      "month_off": {
+        "name": "Mese · Spento · Energia"
+      },
+      "month_off_cost": {
+        "name": "Mese · Spento · Costo"
+      },
+      "month_off_seconds": {
+        "name": "Mese · Tempo spento"
+      },
+      "month_completed_jobs": {
+        "name": "Mese · Stampe completate"
+      },
+      "month_incomplete_jobs": {
+        "name": "Mese · Misure incomplete"
+      },
+      "month_aborted_jobs": {
+        "name": "Mese · Stampe interrotte"
+      },
+      "month_interrupted_jobs": {
+        "name": "Mese · Esito non confermato"
+      },
+      "year_off": {
+        "name": "Anno · Spento · Energia"
+      },
+      "year_off_cost": {
+        "name": "Anno · Spento · Costo"
+      },
+      "year_off_seconds": {
+        "name": "Anno · Tempo spento"
+      },
+      "year_completed_jobs": {
+        "name": "Anno · Stampe completate"
+      },
+      "year_incomplete_jobs": {
+        "name": "Anno · Misure incomplete"
+      },
+      "year_aborted_jobs": {
+        "name": "Anno · Stampe interrotte"
+      },
+      "year_interrupted_jobs": {
+        "name": "Anno · Esito non confermato"
+      },
+      "lifetime_off": {
+        "name": "Dall’installazione · Spento · Energia"
+      },
+      "lifetime_off_cost": {
+        "name": "Dall’installazione · Spento · Costo"
+      },
+      "lifetime_off_seconds": {
+        "name": "Dall’installazione · Tempo spento"
+      },
+      "lifetime_completed_jobs": {
+        "name": "Dall’installazione · Stampe completate"
+      },
+      "lifetime_incomplete_jobs": {
+        "name": "Dall’installazione · Misure incomplete"
+      },
+      "lifetime_aborted_jobs": {
+        "name": "Dall’installazione · Stampe interrotte"
+      },
+      "lifetime_interrupted_jobs": {
+        "name": "Dall’installazione · Esito non confermato"
+      },
+      "day_operating_seconds": {
+        "name": "Giorno · Tempo operativo totale"
+      },
+      "day_observed_seconds": {
+        "name": "Giorno · Tempo totale osservato"
+      },
+      "week_operating_seconds": {
+        "name": "Settimana · Tempo operativo totale"
+      },
+      "week_observed_seconds": {
+        "name": "Settimana · Tempo totale osservato"
+      },
+      "month_operating_seconds": {
+        "name": "Mese · Tempo operativo totale"
+      },
+      "month_observed_seconds": {
+        "name": "Mese · Tempo totale osservato"
+      },
+      "year_operating_seconds": {
+        "name": "Anno · Tempo operativo totale"
+      },
+      "year_observed_seconds": {
+        "name": "Anno · Tempo totale osservato"
+      },
+      "lifetime_operating_seconds": {
+        "name": "Dall’installazione · Tempo operativo totale"
+      },
+      "lifetime_observed_seconds": {
+        "name": "Dall’installazione · Tempo totale osservato"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Prova notifica"
+      }
+    }
+  },
+  "selector": {
+    "status_profile": {
+      "options": {
+        "auto": "Automatico (consigliato)",
+        "bambu": "Bambu Lab",
+        "custom": "Personalizzato"
+      }
+    }
+  }
+}

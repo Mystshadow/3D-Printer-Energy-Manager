@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "3D-Drucker hinzufügen",
+        "description": "Schalte den Drucker und das Strommessgerät ein. Warte, bis die Sensoren verfügbar sind. Der Drucker muss nicht drucken.",
+        "data": {
+          "name": "Druckername",
+          "status_entity": "Druckstatussensor",
+          "status_profile": "Statusprofil",
+          "switch_entity": "Stromschalter des Druckers (optional)"
+        },
+        "data_description": {
+          "status_entity": "Wähle den Sensor, der Druck, Leerlauf, Abschluss und Fehler meldet.",
+          "switch_entity": "Wähle die Steckdose des Druckers. Sie wird nur ausgelesen, niemals geschaltet."
+        }
+      },
+      "mapping": {
+        "title": "Statuszuordnung",
+        "description": "Aktueller Zustand: {current}. Verfügbare Zustände: {states}. Nicht zugeordnet: {unmapped}. Verwende interne Zustände, durch Kommas getrennt. Unbekannte Zustände bleiben unzugeordnet.",
+        "data": {
+          "active_states": "Druck / Vorbereitung / Pause (Komma-getrennte Zustände)",
+          "finish_states": "Erfolgreicher Druckabschluss",
+          "idle_states": "Leerlauf / Standby",
+          "failed_states": "Fehler / Abbruch",
+          "off_states": "Explizite Aus-Zustände (optional, Komma-getrennt)"
+        },
+        "data_description": {
+          "off_states": "Offline wird standardmäßig nicht zugeordnet. Verwende nur Aus-Zustände, die ein tatsächliches Ausschalten zuverlässig anzeigen."
+        }
+      },
+      "energy": {
+        "title": "Strommessung",
+        "description": "Wähle einen kumulativen Energiezähler und optional einen Live-Leistungssensor.",
+        "data": {
+          "energy_entity": "Kumulativer Energiezähler",
+          "power_entity": "Leistungssensor (optional)",
+          "price": "Strompreis pro kWh (Home-Assistant-Währung)",
+          "precision": "Nachkommastellen (kWh und Kosten)"
+        },
+        "data_description": {
+          "energy_entity": "Fortlaufender Zähler in Wh, kWh oder MWh, nicht aktuelle Leistung in Watt."
+        }
+      },
+      "details": {
+        "title": "Druckinformationen",
+        "description": "Alle Felder sind optional. Eine stabile Auftrags-ID ermöglicht die Fortsetzung nach einem Neustart.",
+        "data": {
+          "name_entity": "Druckname (optional)",
+          "remaining_entity": "Restzeitsensor (optional, s/min/h/d)",
+          "job_id_entity": "Eindeutiger Druckauftrags-ID-Sensor (optional)"
+        },
+        "data_description": {
+          "job_id_entity": "Wähle einen Wert, der je Druckauftrag eindeutig ist und während des Drucks sowie nach Neustarts gleich bleibt. Bei Bambu Lab kann die Startzeit genutzt werden, sofern sie Neustarts unverändert übersteht und sich bei jedem neuen Druck ändert."
+        }
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "description": "Wähle ein Ziel oder keine Benachrichtigung. Nach der Einrichtung kannst du die Testbenachrichtigung am Druckergerät auslösen.",
+        "data": {
+          "notify_target": "Benachrichtigungsziel",
+          "notify_dashboard_path": "Optional: Dashboard-Pfad (für App-Ziele mit Dashboard-Link)"
+        },
+        "data_description": {}
+      },
+      "confirm": {
+        "title": "Einrichtung bestätigen",
+        "description": "Drucker: {name}\nStatus: {status}\nEnergiezähler: {energy}\nLeistungssensor: {power}\nStromschalter: {switch}\nAuftrags-ID: {job}\n\nBestätige die Auswahl. Die Dashboard-Ressource wird bei über die Oberfläche verwalteten Ressourcen automatisch registriert."
+      }
+    },
+    "error": {
+      "empty_name": "Gib einen Namen ein.",
+      "invalid_states": "Pflicht-Zustandsgruppen dürfen nicht leer sein oder sich überschneiden. Unknown und unavailable sind reserviert.",
+      "invalid_energy_unit": "Nutze einen Sensor mit Wh, kWh oder MWh.",
+      "not_cumulative": "Nutze einen kumulativen Sensor mit state_class total oder total_increasing.",
+      "invalid_power_unit": "Nutze einen Leistungssensor mit W oder kW.",
+      "invalid_notify_action": "Wähle ein aufgeführtes Benachrichtigungsziel.",
+      "invalid_dashboard_path": "Gib einen internen Dashboard-Pfad beginnend mit / ein oder lass ihn leer.",
+      "printer_unavailable": "Schalte den Drucker ein und warte auf einen gültigen Druckstatus. Versuche es erneut.",
+      "sensor_unavailable": "Der Sensor liefert noch keinen gültigen Messwert. Prüfe die Verbindung und versuche es erneut.",
+      "switch_not_on": "Der gewählte Stromschalter muss eingeschaltet und erreichbar sein.",
+      "status_not_mapped": "Ordne den aktuellen Druckstatus einer Gruppe zu."
+    },
+    "abort": {
+      "already_configured": "Dieser Energiezähler ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "description": "Preise gelten nur für neu erfassten Verbrauch. Ändere die Zuordnung möglichst im Leerlauf.",
+        "data": {
+          "price": "Strompreis pro kWh (Home-Assistant-Währung)",
+          "precision": "Nachkommastellen (kWh und Kosten)",
+          "switch_entity": "Stromschalter des Druckers (optional)",
+          "status_profile": "Statusprofil",
+          "name_entity": "Druckname (optional)",
+          "remaining_entity": "Restzeitsensor (optional, s/min/h/d)",
+          "job_id_entity": "Eindeutiger Druckauftrags-ID-Sensor (optional)",
+          "notify_target": "Benachrichtigungsziel",
+          "notify_dashboard_path": "Optional: Dashboard-Pfad (für App-Ziele mit Dashboard-Link)"
+        },
+        "data_description": {
+          "switch_entity": "Wähle die Steckdose des Druckers. Sie wird nur ausgelesen, niemals geschaltet.",
+          "job_id_entity": "Wähle einen Wert, der je Druckauftrag eindeutig ist und während des Drucks sowie nach Neustarts gleich bleibt. Bei Bambu Lab kann die Startzeit genutzt werden, sofern sie Neustarts unverändert übersteht und sich bei jedem neuen Druck ändert."
+        }
+      },
+      "mapping": {
+        "title": "Statuszuordnung",
+        "description": "Aktueller Zustand: {current}. Verfügbare Zustände: {states}. Nicht zugeordnet: {unmapped}. Verwende interne Zustände, durch Kommas getrennt. Unbekannte Zustände bleiben unzugeordnet.",
+        "data": {
+          "active_states": "Druck / Vorbereitung / Pause (Komma-getrennte Zustände)",
+          "finish_states": "Erfolgreicher Druckabschluss",
+          "idle_states": "Leerlauf / Standby",
+          "failed_states": "Fehler / Abbruch",
+          "off_states": "Explizite Aus-Zustände (optional, Komma-getrennt)"
+        },
+        "data_description": {
+          "off_states": "Offline wird standardmäßig nicht zugeordnet. Verwende nur Aus-Zustände, die ein tatsächliches Ausschalten zuverlässig anzeigen."
+        }
+      }
+    },
+    "error": {
+      "empty_name": "Gib einen Namen ein.",
+      "invalid_states": "Pflicht-Zustandsgruppen dürfen nicht leer sein oder sich überschneiden. Unknown und unavailable sind reserviert.",
+      "invalid_energy_unit": "Nutze einen Sensor mit Wh, kWh oder MWh.",
+      "not_cumulative": "Nutze einen kumulativen Sensor mit state_class total oder total_increasing.",
+      "invalid_power_unit": "Nutze einen Leistungssensor mit W oder kW.",
+      "invalid_notify_action": "Wähle ein aufgeführtes Benachrichtigungsziel.",
+      "invalid_dashboard_path": "Gib einen internen Dashboard-Pfad beginnend mit / ein oder lass ihn leer.",
+      "printer_unavailable": "Schalte den Drucker ein und warte auf einen gültigen Druckstatus. Versuche es erneut.",
+      "sensor_unavailable": "Der Sensor liefert noch keinen gültigen Messwert. Prüfe die Verbindung und versuche es erneut.",
+      "switch_not_on": "Der gewählte Stromschalter muss eingeschaltet und erreichbar sein.",
+      "status_not_mapped": "Ordne den aktuellen Druckstatus einer Gruppe zu."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "summary": {
+        "name": "Stromübersicht"
+      },
+      "power": {
+        "name": "Leistung"
+      },
+      "lifetime_kwh": {
+        "name": "Erfasster Gesamtverbrauch"
+      },
+      "lifetime_cost": {
+        "name": "Erfasste Gesamtkosten"
+      },
+      "lifetime_standby": {
+        "name": "Erfasster Standby-Verbrauch"
+      },
+      "lifetime_standby_cost": {
+        "name": "Erfasste Standby-Kosten"
+      },
+      "lifetime_print": {
+        "name": "Erfasster Druckverbrauch"
+      },
+      "lifetime_unknown": {
+        "name": "Nicht zugeordneter Gesamtverbrauch"
+      },
+      "meter_total": {
+        "name": "Zählerstand der Quelle"
+      },
+      "job_kwh": {
+        "name": "Laufender Druck Verbrauch"
+      },
+      "job_cost": {
+        "name": "Laufender Druck Kosten"
+      },
+      "last_kwh": {
+        "name": "Letzter Druck Verbrauch"
+      },
+      "last_cost": {
+        "name": "Letzter Druck Kosten"
+      },
+      "last_watts": {
+        "name": "Letzter Druck Durchschnittsleistung"
+      },
+      "last_seconds": {
+        "name": "Letzter Druck Dauer"
+      },
+      "day_kwh": {
+        "name": "Heute Verbrauch"
+      },
+      "day_cost": {
+        "name": "Heute Kosten"
+      },
+      "day_standby": {
+        "name": "Heute Standby-Verbrauch"
+      },
+      "day_print": {
+        "name": "Heute Druckverbrauch"
+      },
+      "day_jobs": {
+        "name": "Heute Fertige Drucke"
+      },
+      "day_avg_kwh": {
+        "name": "Heute Ø Druckverbrauch"
+      },
+      "day_avg_cost": {
+        "name": "Heute Ø Druckkosten"
+      },
+      "week_kwh": {
+        "name": "Woche Verbrauch"
+      },
+      "week_cost": {
+        "name": "Woche Kosten"
+      },
+      "week_standby": {
+        "name": "Woche Standby-Verbrauch"
+      },
+      "week_print": {
+        "name": "Woche Druckverbrauch"
+      },
+      "week_jobs": {
+        "name": "Woche Fertige Drucke"
+      },
+      "week_avg_kwh": {
+        "name": "Woche Ø Druckverbrauch"
+      },
+      "week_avg_cost": {
+        "name": "Woche Ø Druckkosten"
+      },
+      "month_kwh": {
+        "name": "Monat Verbrauch"
+      },
+      "month_cost": {
+        "name": "Monat Kosten"
+      },
+      "month_standby": {
+        "name": "Monat Standby-Verbrauch"
+      },
+      "month_print": {
+        "name": "Monat Druckverbrauch"
+      },
+      "month_jobs": {
+        "name": "Monat Fertige Drucke"
+      },
+      "month_avg_kwh": {
+        "name": "Monat Ø Druckverbrauch"
+      },
+      "month_avg_cost": {
+        "name": "Monat Ø Druckkosten"
+      },
+      "year_kwh": {
+        "name": "Jahr Verbrauch"
+      },
+      "year_cost": {
+        "name": "Jahr Kosten"
+      },
+      "year_standby": {
+        "name": "Jahr Standby-Verbrauch"
+      },
+      "year_print": {
+        "name": "Jahr Druckverbrauch"
+      },
+      "year_jobs": {
+        "name": "Jahr Fertige Drucke"
+      },
+      "year_avg_kwh": {
+        "name": "Jahr Ø Druckverbrauch"
+      },
+      "year_avg_cost": {
+        "name": "Jahr Ø Druckkosten"
+      },
+      "job_seconds": {
+        "name": "Laufender Druck Dauer"
+      },
+      "job_watts": {
+        "name": "Laufender Druck Durchschnittsleistung"
+      },
+      "job_cost_hour": {
+        "name": "Laufender Druck Kosten pro Stunde"
+      },
+      "job_predicted_kwh": {
+        "name": "Laufender Druck geschätzter Gesamtverbrauch"
+      },
+      "job_predicted_cost": {
+        "name": "Laufender Druck geschätzte Gesamtkosten"
+      },
+      "job_remaining_seconds": {
+        "name": "Laufender Druck Restzeit"
+      },
+      "job_name": {
+        "name": "Laufender Druck Name"
+      },
+      "last_name": {
+        "name": "Letzter Druck Name"
+      },
+      "day_print_seconds": {
+        "name": "Heute Druckbetriebszeit"
+      },
+      "day_standby_seconds": {
+        "name": "Heute Standby-Zeit"
+      },
+      "day_unknown_seconds": {
+        "name": "Heute Nicht zugeordnete Zeit"
+      },
+      "day_standby_watts": {
+        "name": "Heute Ø Standby-Leistung"
+      },
+      "day_print_cost_hour": {
+        "name": "Heute Druckbetrieb Kosten pro Stunde"
+      },
+      "week_print_seconds": {
+        "name": "Woche Druckbetriebszeit"
+      },
+      "week_standby_seconds": {
+        "name": "Woche Standby-Zeit"
+      },
+      "week_unknown_seconds": {
+        "name": "Woche Nicht zugeordnete Zeit"
+      },
+      "week_standby_watts": {
+        "name": "Woche Ø Standby-Leistung"
+      },
+      "week_print_cost_hour": {
+        "name": "Woche Druckbetrieb Kosten pro Stunde"
+      },
+      "month_print_seconds": {
+        "name": "Monat Druckbetriebszeit"
+      },
+      "month_standby_seconds": {
+        "name": "Monat Standby-Zeit"
+      },
+      "month_unknown_seconds": {
+        "name": "Monat Nicht zugeordnete Zeit"
+      },
+      "month_standby_watts": {
+        "name": "Monat Ø Standby-Leistung"
+      },
+      "month_print_cost_hour": {
+        "name": "Monat Druckbetrieb Kosten pro Stunde"
+      },
+      "year_print_seconds": {
+        "name": "Jahr Druckbetriebszeit"
+      },
+      "year_standby_seconds": {
+        "name": "Jahr Standby-Zeit"
+      },
+      "year_unknown_seconds": {
+        "name": "Jahr Nicht zugeordnete Zeit"
+      },
+      "year_standby_watts": {
+        "name": "Jahr Ø Standby-Leistung"
+      },
+      "year_print_cost_hour": {
+        "name": "Jahr Druckbetrieb Kosten pro Stunde"
+      },
+      "lifetime_print_seconds": {
+        "name": "Seit Einrichtung Druckbetriebszeit"
+      },
+      "lifetime_standby_seconds": {
+        "name": "Seit Einrichtung Standby-Zeit"
+      },
+      "lifetime_unknown_seconds": {
+        "name": "Seit Einrichtung Nicht zugeordnete Zeit"
+      },
+      "lifetime_standby_watts": {
+        "name": "Seit Einrichtung Ø Standby-Leistung"
+      },
+      "lifetime_print_cost_hour": {
+        "name": "Seit Einrichtung Druckbetrieb Kosten pro Stunde"
+      },
+      "day_off": {
+        "name": "Heute Aus-Verbrauch"
+      },
+      "day_off_cost": {
+        "name": "Heute Aus-Kosten"
+      },
+      "day_off_seconds": {
+        "name": "Heute Aus-Zeit"
+      },
+      "day_completed_jobs": {
+        "name": "Heute Beobachtete fertige Drucke"
+      },
+      "day_incomplete_jobs": {
+        "name": "Heute Unvollständige Messungen"
+      },
+      "day_aborted_jobs": {
+        "name": "Heute Abgebrochene Drucke"
+      },
+      "day_interrupted_jobs": {
+        "name": "Heute Unbestätigte Abschlüsse"
+      },
+      "week_off": {
+        "name": "Woche Aus-Verbrauch"
+      },
+      "week_off_cost": {
+        "name": "Woche Aus-Kosten"
+      },
+      "week_off_seconds": {
+        "name": "Woche Aus-Zeit"
+      },
+      "week_completed_jobs": {
+        "name": "Woche Beobachtete fertige Drucke"
+      },
+      "week_incomplete_jobs": {
+        "name": "Woche Unvollständige Messungen"
+      },
+      "week_aborted_jobs": {
+        "name": "Woche Abgebrochene Drucke"
+      },
+      "week_interrupted_jobs": {
+        "name": "Woche Unbestätigte Abschlüsse"
+      },
+      "month_off": {
+        "name": "Monat Aus-Verbrauch"
+      },
+      "month_off_cost": {
+        "name": "Monat Aus-Kosten"
+      },
+      "month_off_seconds": {
+        "name": "Monat Aus-Zeit"
+      },
+      "month_completed_jobs": {
+        "name": "Monat Beobachtete fertige Drucke"
+      },
+      "month_incomplete_jobs": {
+        "name": "Monat Unvollständige Messungen"
+      },
+      "month_aborted_jobs": {
+        "name": "Monat Abgebrochene Drucke"
+      },
+      "month_interrupted_jobs": {
+        "name": "Monat Unbestätigte Abschlüsse"
+      },
+      "year_off": {
+        "name": "Jahr Aus-Verbrauch"
+      },
+      "year_off_cost": {
+        "name": "Jahr Aus-Kosten"
+      },
+      "year_off_seconds": {
+        "name": "Jahr Aus-Zeit"
+      },
+      "year_completed_jobs": {
+        "name": "Jahr Beobachtete fertige Drucke"
+      },
+      "year_incomplete_jobs": {
+        "name": "Jahr Unvollständige Messungen"
+      },
+      "year_aborted_jobs": {
+        "name": "Jahr Abgebrochene Drucke"
+      },
+      "year_interrupted_jobs": {
+        "name": "Jahr Unbestätigte Abschlüsse"
+      },
+      "lifetime_off": {
+        "name": "Seit Einrichtung Aus-Verbrauch"
+      },
+      "lifetime_off_cost": {
+        "name": "Seit Einrichtung Aus-Kosten"
+      },
+      "lifetime_off_seconds": {
+        "name": "Seit Einrichtung Aus-Zeit"
+      },
+      "lifetime_completed_jobs": {
+        "name": "Seit Einrichtung Beobachtete fertige Drucke"
+      },
+      "lifetime_incomplete_jobs": {
+        "name": "Seit Einrichtung Unvollständige Messungen"
+      },
+      "lifetime_aborted_jobs": {
+        "name": "Seit Einrichtung Abgebrochene Drucke"
+      },
+      "lifetime_interrupted_jobs": {
+        "name": "Seit Einrichtung Unbestätigte Abschlüsse"
+      },
+      "day_operating_seconds": {
+        "name": "Heute · Gesamte Betriebszeit"
+      },
+      "day_observed_seconds": {
+        "name": "Heute · Gesamte erfasste Zeit"
+      },
+      "week_operating_seconds": {
+        "name": "Woche · Gesamte Betriebszeit"
+      },
+      "week_observed_seconds": {
+        "name": "Woche · Gesamte erfasste Zeit"
+      },
+      "month_operating_seconds": {
+        "name": "Monat · Gesamte Betriebszeit"
+      },
+      "month_observed_seconds": {
+        "name": "Monat · Gesamte erfasste Zeit"
+      },
+      "year_operating_seconds": {
+        "name": "Jahr · Gesamte Betriebszeit"
+      },
+      "year_observed_seconds": {
+        "name": "Jahr · Gesamte erfasste Zeit"
+      },
+      "lifetime_operating_seconds": {
+        "name": "Seit Einrichtung · Gesamte Betriebszeit"
+      },
+      "lifetime_observed_seconds": {
+        "name": "Seit Einrichtung · Gesamte erfasste Zeit"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Testbenachrichtigung"
+      }
+    }
+  },
+  "selector": {
+    "status_profile": {
+      "options": {
+        "auto": "Automatisch (empfohlen)",
+        "bambu": "Bambu Lab",
+        "custom": "Benutzerdefiniert"
+      }
+    }
+  }
+}

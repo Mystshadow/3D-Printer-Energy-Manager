@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "3D-printer toevoegen",
+        "description": "Schakel de printer en energiemeter in. Wacht tot de sensoren beschikbaar zijn. Er hoeft niet te worden geprint.",
+        "data": {
+          "name": "Printernaam",
+          "status_entity": "Printstatussensor",
+          "status_profile": "Statusprofiel",
+          "switch_entity": "Voedingsschakelaar (optioneel)"
+        },
+        "data_description": {
+          "status_entity": "Selecteer de sensor die printen, stand-by, voltooiing en fouten meldt.",
+          "switch_entity": "Selecteer het stopcontact van de printer. Alleen uitlezen, nooit schakelen."
+        }
+      },
+      "mapping": {
+        "title": "Statusindeling",
+        "description": "Huidige status: {current}. Beschikbare statussen: {states}. Niet toegewezen: {unmapped}. Gebruik interne statussen, gescheiden door komma’s. Onbekende statussen blijven niet toegewezen.",
+        "data": {
+          "active_states": "Printen / voorbereiden / pauze (kommagescheiden)",
+          "finish_states": "Statussen voltooid",
+          "idle_states": "Statussen inactief / stand-by",
+          "failed_states": "Statussen mislukt / geannuleerd",
+          "off_states": "Expliciete uit-statussen (optioneel, kommagescheiden)"
+        },
+        "data_description": {
+          "off_states": "Offline is standaard niet toegewezen. Gebruik alleen statussen die werkelijk uitschakelen aangeven."
+        }
+      },
+      "energy": {
+        "title": "Energiemeting",
+        "description": "Selecteer een cumulatieve energiemeter en eventueel een vermogenssensor.",
+        "data": {
+          "energy_entity": "Cumulatieve elektriciteitsmeter",
+          "power_entity": "Vermogenssensor (optioneel)",
+          "price": "Prijs per kWh (Home Assistant-valuta)",
+          "precision": "Decimalen (kWh en kosten)"
+        },
+        "data_description": {
+          "energy_entity": "Cumulatieve teller in Wh, kWh of MWh, geen momentaan vermogen in watt."
+        }
+      },
+      "details": {
+        "title": "Printinformatie",
+        "description": "Alle velden zijn optioneel. Een stabiel taak-ID maakt hervatten na herstart mogelijk.",
+        "data": {
+          "name_entity": "Printnaam (optioneel)",
+          "remaining_entity": "Resttijdsensor (optioneel, s/min/h/d)",
+          "job_id_entity": "Unieke taak-ID-sensor (optioneel)"
+        },
+        "data_description": {
+          "job_id_entity": "Kies een unieke waarde per print die tijdens het printen en na herstarts gelijk blijft. Probeer bij Bambu Lab de starttijdsensor en controleer of deze stabiel is en voor elke print verschilt."
+        }
+      },
+      "notifications": {
+        "title": "Meldingen",
+        "description": "Kies een bestemming of geen meldingen. Gebruik na de configuratie de testknop op het printerapparaat.",
+        "data": {
+          "notify_target": "Meldingsbestemming",
+          "notify_dashboard_path": "Dashboardpad (optioneel)"
+        },
+        "data_description": {}
+      },
+      "confirm": {
+        "title": "Configuratie bevestigen",
+        "description": "Printer: {name}\nStatus: {status}\nEnergiemeter: {energy}\nVermogen: {power}\nSchakelaar: {switch}\nTaak-ID: {job}\n\nBevestig de selectie. De dashboardresource wordt automatisch geregistreerd bij beheer via de interface."
+      }
+    },
+    "error": {
+      "empty_name": "Voer een naam in.",
+      "invalid_states": "Verplichte statusgroepen mogen niet leeg zijn of overlappen. Unknown en unavailable zijn gereserveerd.",
+      "invalid_energy_unit": "Gebruik een sensor in Wh, kWh of MWh.",
+      "not_cumulative": "Gebruik een cumulatieve sensor met klasse total of total_increasing.",
+      "invalid_power_unit": "Gebruik een sensor in W of kW.",
+      "invalid_notify_action": "Kies een bestemming uit de lijst.",
+      "invalid_dashboard_path": "Voer een intern pad in dat begint met / of laat leeg.",
+      "printer_unavailable": "Schakel de printer in en wacht op een geldige status. Probeer opnieuw.",
+      "sensor_unavailable": "De sensor geeft nog geen geldige meetwaarde. Controleer de verbinding en probeer opnieuw.",
+      "switch_not_on": "De geselecteerde schakelaar moet aan en beschikbaar zijn.",
+      "status_not_mapped": "Wijs de huidige status toe aan een groep."
+    },
+    "abort": {
+      "already_configured": "Deze meter is al geconfigureerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instellingen",
+        "description": "Prijzen gelden alleen voor nieuw verbruik. Wijzig statusindeling bij voorkeur in stand-by.",
+        "data": {
+          "price": "Prijs per kWh (Home Assistant-valuta)",
+          "precision": "Decimalen (kWh en kosten)",
+          "switch_entity": "Voedingsschakelaar (optioneel)",
+          "status_profile": "Statusprofiel",
+          "name_entity": "Printnaam (optioneel)",
+          "remaining_entity": "Resttijdsensor (optioneel, s/min/h/d)",
+          "job_id_entity": "Unieke taak-ID-sensor (optioneel)",
+          "notify_target": "Meldingsbestemming",
+          "notify_dashboard_path": "Dashboardpad (optioneel)"
+        },
+        "data_description": {
+          "switch_entity": "Selecteer het stopcontact van de printer. Alleen uitlezen, nooit schakelen.",
+          "job_id_entity": "Kies een unieke waarde per print die tijdens het printen en na herstarts gelijk blijft. Probeer bij Bambu Lab de starttijdsensor en controleer of deze stabiel is en voor elke print verschilt."
+        }
+      },
+      "mapping": {
+        "title": "Statusindeling",
+        "description": "Huidige status: {current}. Beschikbare statussen: {states}. Niet toegewezen: {unmapped}. Gebruik interne statussen, gescheiden door komma’s. Onbekende statussen blijven niet toegewezen.",
+        "data": {
+          "active_states": "Printen / voorbereiden / pauze (kommagescheiden)",
+          "finish_states": "Statussen voltooid",
+          "idle_states": "Statussen inactief / stand-by",
+          "failed_states": "Statussen mislukt / geannuleerd",
+          "off_states": "Expliciete uit-statussen (optioneel, kommagescheiden)"
+        },
+        "data_description": {
+          "off_states": "Offline is standaard niet toegewezen. Gebruik alleen statussen die werkelijk uitschakelen aangeven."
+        }
+      }
+    },
+    "error": {
+      "empty_name": "Voer een naam in.",
+      "invalid_states": "Verplichte statusgroepen mogen niet leeg zijn of overlappen. Unknown en unavailable zijn gereserveerd.",
+      "invalid_energy_unit": "Gebruik een sensor in Wh, kWh of MWh.",
+      "not_cumulative": "Gebruik een cumulatieve sensor met klasse total of total_increasing.",
+      "invalid_power_unit": "Gebruik een sensor in W of kW.",
+      "invalid_notify_action": "Kies een bestemming uit de lijst.",
+      "invalid_dashboard_path": "Voer een intern pad in dat begint met / of laat leeg.",
+      "printer_unavailable": "Schakel de printer in en wacht op een geldige status. Probeer opnieuw.",
+      "sensor_unavailable": "De sensor geeft nog geen geldige meetwaarde. Controleer de verbinding en probeer opnieuw.",
+      "switch_not_on": "De geselecteerde schakelaar moet aan en beschikbaar zijn.",
+      "status_not_mapped": "Wijs de huidige status toe aan een groep."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "summary": {
+        "name": "Printerenergie"
+      },
+      "power": {
+        "name": "Vermogen"
+      },
+      "lifetime_kwh": {
+        "name": "Sinds installatie · Energie"
+      },
+      "lifetime_cost": {
+        "name": "Sinds installatie · Kosten"
+      },
+      "lifetime_standby": {
+        "name": "Sinds installatie · Stand-byenergie"
+      },
+      "lifetime_standby_cost": {
+        "name": "Sinds installatie · Stand-byenergie · Kosten"
+      },
+      "lifetime_print": {
+        "name": "Sinds installatie · Printen · Energie"
+      },
+      "lifetime_unknown": {
+        "name": "Sinds installatie · Niet toegewezen · Energie"
+      },
+      "meter_total": {
+        "name": "Meterstand"
+      },
+      "job_kwh": {
+        "name": "Huidige print · Energie"
+      },
+      "job_cost": {
+        "name": "Huidige print · Kosten"
+      },
+      "last_kwh": {
+        "name": "Laatste volledig gemeten print · Energie"
+      },
+      "last_cost": {
+        "name": "Laatste volledig gemeten print · Kosten"
+      },
+      "last_watts": {
+        "name": "Laatste volledig gemeten print · Gem. vermogen"
+      },
+      "last_seconds": {
+        "name": "Laatste volledig gemeten print · Printduur"
+      },
+      "day_kwh": {
+        "name": "Dag · Energie"
+      },
+      "day_cost": {
+        "name": "Dag · Kosten"
+      },
+      "day_standby": {
+        "name": "Dag · Stand-byenergie"
+      },
+      "day_print": {
+        "name": "Dag · Printen · Energie"
+      },
+      "day_jobs": {
+        "name": "Dag · Voltooide prints"
+      },
+      "day_avg_kwh": {
+        "name": "Dag · Gem. energie / print"
+      },
+      "day_avg_cost": {
+        "name": "Dag · Gem. kosten / print"
+      },
+      "week_kwh": {
+        "name": "Week · Energie"
+      },
+      "week_cost": {
+        "name": "Week · Kosten"
+      },
+      "week_standby": {
+        "name": "Week · Stand-byenergie"
+      },
+      "week_print": {
+        "name": "Week · Printen · Energie"
+      },
+      "week_jobs": {
+        "name": "Week · Voltooide prints"
+      },
+      "week_avg_kwh": {
+        "name": "Week · Gem. energie / print"
+      },
+      "week_avg_cost": {
+        "name": "Week · Gem. kosten / print"
+      },
+      "month_kwh": {
+        "name": "Maand · Energie"
+      },
+      "month_cost": {
+        "name": "Maand · Kosten"
+      },
+      "month_standby": {
+        "name": "Maand · Stand-byenergie"
+      },
+      "month_print": {
+        "name": "Maand · Printen · Energie"
+      },
+      "month_jobs": {
+        "name": "Maand · Voltooide prints"
+      },
+      "month_avg_kwh": {
+        "name": "Maand · Gem. energie / print"
+      },
+      "month_avg_cost": {
+        "name": "Maand · Gem. kosten / print"
+      },
+      "year_kwh": {
+        "name": "Jaar · Energie"
+      },
+      "year_cost": {
+        "name": "Jaar · Kosten"
+      },
+      "year_standby": {
+        "name": "Jaar · Stand-byenergie"
+      },
+      "year_print": {
+        "name": "Jaar · Printen · Energie"
+      },
+      "year_jobs": {
+        "name": "Jaar · Voltooide prints"
+      },
+      "year_avg_kwh": {
+        "name": "Jaar · Gem. energie / print"
+      },
+      "year_avg_cost": {
+        "name": "Jaar · Gem. kosten / print"
+      },
+      "job_seconds": {
+        "name": "Huidige print · Printduur"
+      },
+      "job_watts": {
+        "name": "Huidige print · Gem. vermogen"
+      },
+      "job_cost_hour": {
+        "name": "Huidige print · Kosten per printuur"
+      },
+      "job_predicted_kwh": {
+        "name": "Geschatte totale energie"
+      },
+      "job_predicted_cost": {
+        "name": "Geschatte totale kosten"
+      },
+      "job_remaining_seconds": {
+        "name": "Huidige print · Resterende tijd"
+      },
+      "job_name": {
+        "name": "Huidige print · Printnaam"
+      },
+      "last_name": {
+        "name": "Laatste volledig gemeten print · Printnaam"
+      },
+      "day_print_seconds": {
+        "name": "Dag · Printtijd"
+      },
+      "day_standby_seconds": {
+        "name": "Dag · Stand-bytijd"
+      },
+      "day_unknown_seconds": {
+        "name": "Dag · Niet-toegewezen tijd"
+      },
+      "day_standby_watts": {
+        "name": "Dag · Gem. stand-byvermogen"
+      },
+      "day_print_cost_hour": {
+        "name": "Dag · Printen: kosten/uur"
+      },
+      "week_print_seconds": {
+        "name": "Week · Printtijd"
+      },
+      "week_standby_seconds": {
+        "name": "Week · Stand-bytijd"
+      },
+      "week_unknown_seconds": {
+        "name": "Week · Niet-toegewezen tijd"
+      },
+      "week_standby_watts": {
+        "name": "Week · Gem. stand-byvermogen"
+      },
+      "week_print_cost_hour": {
+        "name": "Week · Printen: kosten/uur"
+      },
+      "month_print_seconds": {
+        "name": "Maand · Printtijd"
+      },
+      "month_standby_seconds": {
+        "name": "Maand · Stand-bytijd"
+      },
+      "month_unknown_seconds": {
+        "name": "Maand · Niet-toegewezen tijd"
+      },
+      "month_standby_watts": {
+        "name": "Maand · Gem. stand-byvermogen"
+      },
+      "month_print_cost_hour": {
+        "name": "Maand · Printen: kosten/uur"
+      },
+      "year_print_seconds": {
+        "name": "Jaar · Printtijd"
+      },
+      "year_standby_seconds": {
+        "name": "Jaar · Stand-bytijd"
+      },
+      "year_unknown_seconds": {
+        "name": "Jaar · Niet-toegewezen tijd"
+      },
+      "year_standby_watts": {
+        "name": "Jaar · Gem. stand-byvermogen"
+      },
+      "year_print_cost_hour": {
+        "name": "Jaar · Printen: kosten/uur"
+      },
+      "lifetime_print_seconds": {
+        "name": "Sinds installatie · Printtijd"
+      },
+      "lifetime_standby_seconds": {
+        "name": "Sinds installatie · Stand-bytijd"
+      },
+      "lifetime_unknown_seconds": {
+        "name": "Sinds installatie · Niet-toegewezen tijd"
+      },
+      "lifetime_standby_watts": {
+        "name": "Sinds installatie · Gem. stand-byvermogen"
+      },
+      "lifetime_print_cost_hour": {
+        "name": "Sinds installatie · Printen: kosten/uur"
+      },
+      "day_off": {
+        "name": "Dag · Uit · Energie"
+      },
+      "day_off_cost": {
+        "name": "Dag · Uit · Kosten"
+      },
+      "day_off_seconds": {
+        "name": "Dag · Uitgeschakelde tijd"
+      },
+      "day_completed_jobs": {
+        "name": "Dag · Voltooide prints"
+      },
+      "day_incomplete_jobs": {
+        "name": "Dag · Onvolledige metingen"
+      },
+      "day_aborted_jobs": {
+        "name": "Dag · Afgebroken prints"
+      },
+      "day_interrupted_jobs": {
+        "name": "Dag · Onbevestigde afloop"
+      },
+      "week_off": {
+        "name": "Week · Uit · Energie"
+      },
+      "week_off_cost": {
+        "name": "Week · Uit · Kosten"
+      },
+      "week_off_seconds": {
+        "name": "Week · Uitgeschakelde tijd"
+      },
+      "week_completed_jobs": {
+        "name": "Week · Voltooide prints"
+      },
+      "week_incomplete_jobs": {
+        "name": "Week · Onvolledige metingen"
+      },
+      "week_aborted_jobs": {
+        "name": "Week · Afgebroken prints"
+      },
+      "week_interrupted_jobs": {
+        "name": "Week · Onbevestigde afloop"
+      },
+      "month_off": {
+        "name": "Maand · Uit · Energie"
+      },
+      "month_off_cost": {
+        "name": "Maand · Uit · Kosten"
+      },
+      "month_off_seconds": {
+        "name": "Maand · Uitgeschakelde tijd"
+      },
+      "month_completed_jobs": {
+        "name": "Maand · Voltooide prints"
+      },
+      "month_incomplete_jobs": {
+        "name": "Maand · Onvolledige metingen"
+      },
+      "month_aborted_jobs": {
+        "name": "Maand · Afgebroken prints"
+      },
+      "month_interrupted_jobs": {
+        "name": "Maand · Onbevestigde afloop"
+      },
+      "year_off": {
+        "name": "Jaar · Uit · Energie"
+      },
+      "year_off_cost": {
+        "name": "Jaar · Uit · Kosten"
+      },
+      "year_off_seconds": {
+        "name": "Jaar · Uitgeschakelde tijd"
+      },
+      "year_completed_jobs": {
+        "name": "Jaar · Voltooide prints"
+      },
+      "year_incomplete_jobs": {
+        "name": "Jaar · Onvolledige metingen"
+      },
+      "year_aborted_jobs": {
+        "name": "Jaar · Afgebroken prints"
+      },
+      "year_interrupted_jobs": {
+        "name": "Jaar · Onbevestigde afloop"
+      },
+      "lifetime_off": {
+        "name": "Sinds installatie · Uit · Energie"
+      },
+      "lifetime_off_cost": {
+        "name": "Sinds installatie · Uit · Kosten"
+      },
+      "lifetime_off_seconds": {
+        "name": "Sinds installatie · Uitgeschakelde tijd"
+      },
+      "lifetime_completed_jobs": {
+        "name": "Sinds installatie · Voltooide prints"
+      },
+      "lifetime_incomplete_jobs": {
+        "name": "Sinds installatie · Onvolledige metingen"
+      },
+      "lifetime_aborted_jobs": {
+        "name": "Sinds installatie · Afgebroken prints"
+      },
+      "lifetime_interrupted_jobs": {
+        "name": "Sinds installatie · Onbevestigde afloop"
+      },
+      "day_operating_seconds": {
+        "name": "Dag · Totale bedrijfstijd"
+      },
+      "day_observed_seconds": {
+        "name": "Dag · Totale gemeten tijd"
+      },
+      "week_operating_seconds": {
+        "name": "Week · Totale bedrijfstijd"
+      },
+      "week_observed_seconds": {
+        "name": "Week · Totale gemeten tijd"
+      },
+      "month_operating_seconds": {
+        "name": "Maand · Totale bedrijfstijd"
+      },
+      "month_observed_seconds": {
+        "name": "Maand · Totale gemeten tijd"
+      },
+      "year_operating_seconds": {
+        "name": "Jaar · Totale bedrijfstijd"
+      },
+      "year_observed_seconds": {
+        "name": "Jaar · Totale gemeten tijd"
+      },
+      "lifetime_operating_seconds": {
+        "name": "Sinds installatie · Totale bedrijfstijd"
+      },
+      "lifetime_observed_seconds": {
+        "name": "Sinds installatie · Totale gemeten tijd"
+      }
+    },
+    "button": {
+      "test_notification": {
+        "name": "Testmelding"
+      }
+    }
+  },
+  "selector": {
+    "status_profile": {
+      "options": {
+        "auto": "Automatisch (aanbevolen)",
+        "bambu": "Bambu Lab",
+        "custom": "Aangepast"
+      }
+    }
+  }
+}
