@@ -44,14 +44,14 @@
       },
       "details": {
         "title": "Informacje o wydruku",
-        "description": "Wszystkie pola są opcjonalne. Stały identyfikator zadania umożliwia wznowienie po restarcie.",
+        "description": "Wszystkie pola są opcjonalne. Rozpoznawanie wydruku pomaga wznowić pomiar po restarcie.",
         "data": {
           "name_entity": "Nazwa wydruku (opcjonalna)",
           "remaining_entity": "Czujnik pozostałego czasu (opcjonalny, s/min/h/d)",
-          "job_id_entity": "Czujnik unikalnego ID zadania (opcjonalny)"
+          "job_id_entity": "Rozpoznawanie wydruku po restarcie (opcjonalne, zalecane)"
         },
         "data_description": {
-          "job_id_entity": "Wybierz wartość unikalną dla wydruku, stałą podczas druku i po restartach. W Bambu Lab wypróbuj czujnik czasu rozpoczęcia i sprawdź, czy pozostaje stały i zmienia się przy każdym wydruku."
+          "job_id_entity": "Aby rozpoznać trwający wydruk po restarcie Home Assistant, w przypadku Bambu Lab wybierz odpowiedni czujnik czasu rozpoczęcia tej drukarki. Dla innych drukarek użyj unikalnego identyfikatora wydruku, stałego podczas drukowania i po restartach. Pozostaw puste, jeśli brak odpowiedniego czujnika."
         }
       },
       "notifications": {
@@ -65,7 +65,7 @@
       },
       "confirm": {
         "title": "Potwierdź konfigurację",
-        "description": "Drukarka: {name}\nStan: {status}\nLicznik: {energy}\nMoc: {power}\nPrzełącznik: {switch}\nID: {job}\n\nPotwierdź wybór. Zasób pulpitu jest rejestrowany automatycznie przy zarządzaniu przez interfejs."
+        "description": "Drukarka: {name}\nStan: {status}\nLicznik: {energy}\nMoc: {power}\nPrzełącznik: {switch}\nID: {job}\n\nPotwierdź wybór. Zasób pulpitu jest rejestrowany automatycznie przy zarządzaniu przez interfejs. Jeśli karta jeszcze się nie wyświetla, przeładuj całkowicie przeglądarkę lub aplikację HA (na PC w razie potrzeby Ctrl+F5)."
       }
     },
     "error": {
@@ -97,13 +97,13 @@
           "status_profile": "Profil stanów",
           "name_entity": "Nazwa wydruku (opcjonalna)",
           "remaining_entity": "Czujnik pozostałego czasu (opcjonalny, s/min/h/d)",
-          "job_id_entity": "Czujnik unikalnego ID zadania (opcjonalny)",
+          "job_id_entity": "Rozpoznawanie wydruku po restarcie (opcjonalne, zalecane)",
           "notify_target": "Cel powiadomień",
           "notify_dashboard_path": "Ścieżka pulpitu (opcjonalna)"
         },
         "data_description": {
           "switch_entity": "Wybierz gniazdko drukarki. Tylko odczyt, bez sterowania.",
-          "job_id_entity": "Wybierz wartość unikalną dla wydruku, stałą podczas druku i po restartach. W Bambu Lab wypróbuj czujnik czasu rozpoczęcia i sprawdź, czy pozostaje stały i zmienia się przy każdym wydruku."
+          "job_id_entity": "Aby rozpoznać trwający wydruk po restarcie Home Assistant, w przypadku Bambu Lab wybierz odpowiedni czujnik czasu rozpoczęcia tej drukarki. Dla innych drukarek użyj unikalnego identyfikatora wydruku, stałego podczas drukowania i po restartach. Pozostaw puste, jeśli brak odpowiedniego czujnika."
         }
       },
       "mapping": {

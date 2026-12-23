@@ -13,6 +13,18 @@ test_two_independent_printers (test_engine.Accounting.test_two_independent_print
 test_unavailable_energy (test_engine.Accounting.test_unavailable_energy) ... ok
 test_units (test_engine.Accounting.test_units) ... ok
 test_unknown_status (test_engine.Accounting.test_unknown_status) ... ok
+test_arbitrary_id_after_long_preparation_not_merged (test_rc2.DelayedIdentity.test_arbitrary_id_after_long_preparation_not_merged) ... ok
+test_h2c_18_9_seconds (test_rc2.DelayedIdentity.test_h2c_18_9_seconds) ... ok
+test_id_at_same_status_event (test_rc2.DelayedIdentity.test_id_at_same_status_event) ... ok
+test_id_before_running (test_rc2.DelayedIdentity.test_id_before_running) ... ok
+test_offline_stays_conservative_and_diagnosed (test_rc2.DelayedIdentity.test_offline_stays_conservative_and_diagnosed) ... ok
+test_old_schema_history_unchanged (test_rc2.DelayedIdentity.test_old_schema_history_unchanged) ... ok
+test_pause_resume_does_not_reopen_window (test_rc2.DelayedIdentity.test_pause_resume_does_not_reopen_window) ... ok
+test_reboot_in_preparation_not_verified (test_rc2.DelayedIdentity.test_reboot_in_preparation_not_verified) ... ok
+test_true_late_change_remains_split (test_rc2.DelayedIdentity.test_true_late_change_remains_split) ... ok
+test_x1c_68_7_seconds (test_rc2.DelayedIdentity.test_x1c_68_7_seconds) ... ok
+test_x1c_slicing_47_2_seconds (test_rc2.DelayedIdentity.test_x1c_slicing_47_2_seconds) ... ok
+test_only_same_printer_timestamp_suggested (test_rc2.Suggestion.test_only_same_printer_timestamp_suggested) ... ok
 test_notification_precision (test_v011.Upgrade.test_notification_precision) ... ok
 test_old_storage_preserved (test_v011.Upgrade.test_old_storage_preserved) ... ok
 test_power_peak_and_pruning (test_v011.Upgrade.test_power_peak_and_pruning) ... ok
@@ -51,6 +63,8 @@ test_off_separate_and_legacy (test_v015.Recovery.test_off_separate_and_legacy) .
 test_reset_prevents_restore (test_v015.Recovery.test_reset_prevents_restore) ... ok
 test_stale_id_not_attached_to_new_job (test_v015.Recovery.test_stale_id_not_attached_to_new_job) ... ok
 test_test_notification_language (test_v015.Recovery.test_test_notification_language) ... ok
+test_adapter_delayed_timestamp_after_running (test_v016.AdapterRegression.test_adapter_delayed_timestamp_after_running) ... ok
+test_adapter_delayed_timestamp_before_running (test_v016.AdapterRegression.test_adapter_delayed_timestamp_before_running) ... ok
 test_adapter_does_not_invalidate_provisional_id (test_v016.AdapterRegression.test_adapter_does_not_invalidate_provisional_id) ... ok
 test_abort_after_corrected_id (test_v016.RepeatedPrint.test_abort_after_corrected_id) ... ok
 test_diagnostics_no_identifiers_and_bounded (test_v016.RepeatedPrint.test_diagnostics_no_identifiers_and_bounded) ... ok
@@ -80,7 +94,7 @@ test_yaml_mode_no_write (test_v017.Resources.test_yaml_mode_no_write) ... ok
 test_all_flow_steps_and_error_keys (test_v017.Translations.test_all_flow_steps_and_error_keys) ... ok
 
 ----------------------------------------------------------------------
-Ran 80 tests in 0.032s
+Ran 94 tests in 0.089s
 
 OK
 Card markup checks passed (6 modes, escaping, missing values, totals).

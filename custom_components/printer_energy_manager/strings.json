@@ -44,14 +44,14 @@
       },
       "details": {
         "title": "Print information",
-        "description": "All fields are optional. A stable job ID enables resuming after restart.",
+        "description": "All fields are optional. Print recognition helps resume tracking after a restart.",
         "data": {
           "name_entity": "Print name (optional)",
           "remaining_entity": "Remaining time sensor (optional, s/min/h/d)",
-          "job_id_entity": "Unique job ID sensor (optional)"
+          "job_id_entity": "Print recognition after restart (optional, recommended)"
         },
         "data_description": {
-          "job_id_entity": "Choose a value unique to each print, stable during the print and across restarts. For Bambu Lab, try the start time sensor and verify that it stays unchanged across restarts and differs for each repeated print."
+          "job_id_entity": "To recognise a running print after a Home Assistant restart, select this printer's Start Time sensor for Bambu Lab if suitable. For other printers, use a unique per-print ID that remains stable during the print and across restarts. Leave blank if no suitable sensor exists."
         }
       },
       "notifications": {
@@ -65,7 +65,7 @@
       },
       "confirm": {
         "title": "Confirm setup",
-        "description": "Printer: {name}\nStatus: {status}\nEnergy meter: {energy}\nPower sensor: {power}\nPower switch: {switch}\nJob ID: {job}\n\nConfirm your selection. The dashboard resource is registered automatically when resources are managed in the UI."
+        "description": "Printer: {name}\nStatus: {status}\nEnergy meter: {energy}\nPower sensor: {power}\nPower switch: {switch}\nJob ID: {job}\n\nConfirm your selection. The dashboard resource is registered automatically when resources are managed in the UI. If the card is not visible yet, fully reload your browser or HA app (on a PC, use Ctrl+F5 if needed)."
       }
     },
     "error": {
@@ -97,13 +97,13 @@
           "status_profile": "Status profile",
           "name_entity": "Print name (optional)",
           "remaining_entity": "Remaining time sensor (optional, s/min/h/d)",
-          "job_id_entity": "Unique job ID sensor (optional)",
+          "job_id_entity": "Print recognition after restart (optional, recommended)",
           "notify_target": "Notification destination",
           "notify_dashboard_path": "Optional: dashboard path (for app destinations with dashboard link)"
         },
         "data_description": {
           "switch_entity": "Select the printer's power outlet. It is read only, never controlled.",
-          "job_id_entity": "Choose a value unique to each print, stable during the print and across restarts. For Bambu Lab, try the start time sensor and verify that it stays unchanged across restarts and differs for each repeated print."
+          "job_id_entity": "To recognise a running print after a Home Assistant restart, select this printer's Start Time sensor for Bambu Lab if suitable. For other printers, use a unique per-print ID that remains stable during the print and across restarts. Leave blank if no suitable sensor exists."
         }
       },
       "mapping": {

@@ -44,14 +44,14 @@
       },
       "details": {
         "title": "Información de impresión",
-        "description": "Todos los campos son opcionales. Un ID estable permite reanudar tras reiniciar.",
+        "description": "Todos los campos son opcionales. El reconocimiento ayuda a continuar el seguimiento tras un reinicio.",
         "data": {
           "name_entity": "Nombre de impresión (opcional)",
           "remaining_entity": "Sensor de tiempo restante (opcional, s/min/h/d)",
-          "job_id_entity": "Sensor de ID único de trabajo (opcional)"
+          "job_id_entity": "Reconocimiento de impresión tras reinicio (opcional, recomendado)"
         },
         "data_description": {
-          "job_id_entity": "Elige un valor único por impresión que no cambie durante esta ni tras reinicios. Para Bambu Lab, prueba el sensor de hora de inicio y verifica que sea estable y distinto para cada impresión."
+          "job_id_entity": "Para reconocer una impresión en curso después de reiniciar Home Assistant, selecciona el sensor de hora de inicio de esta impresora Bambu Lab si es adecuado. Para otras impresoras, usa una ID única por impresión, estable durante la impresión y tras reinicios. Déjalo vacío si no hay un sensor adecuado."
         }
       },
       "notifications": {
@@ -65,7 +65,7 @@
       },
       "confirm": {
         "title": "Confirmar configuración",
-        "description": "Impresora: {name}\nEstado: {status}\nMedidor: {energy}\nPotencia: {power}\nInterruptor: {switch}\nID: {job}\n\nConfirma la selección. El recurso del panel se registra automáticamente si se gestiona desde la interfaz."
+        "description": "Impresora: {name}\nEstado: {status}\nMedidor: {energy}\nPotencia: {power}\nInterruptor: {switch}\nID: {job}\n\nConfirma la selección. El recurso del panel se registra automáticamente si se gestiona desde la interfaz. Si la tarjeta aún no aparece, recarga completamente el navegador o la aplicación HA (Ctrl+F5 en PC si es necesario)."
       }
     },
     "error": {
@@ -97,13 +97,13 @@
           "status_profile": "Perfil de estados",
           "name_entity": "Nombre de impresión (opcional)",
           "remaining_entity": "Sensor de tiempo restante (opcional, s/min/h/d)",
-          "job_id_entity": "Sensor de ID único de trabajo (opcional)",
+          "job_id_entity": "Reconocimiento de impresión tras reinicio (opcional, recomendado)",
           "notify_target": "Destino de notificación",
           "notify_dashboard_path": "Ruta del panel (opcional)"
         },
         "data_description": {
           "switch_entity": "Selecciona el enchufe de la impresora. Solo se lee, nunca se controla.",
-          "job_id_entity": "Elige un valor único por impresión que no cambie durante esta ni tras reinicios. Para Bambu Lab, prueba el sensor de hora de inicio y verifica que sea estable y distinto para cada impresión."
+          "job_id_entity": "Para reconocer una impresión en curso después de reiniciar Home Assistant, selecciona el sensor de hora de inicio de esta impresora Bambu Lab si es adecuado. Para otras impresoras, usa una ID única por impresión, estable durante la impresión y tras reinicios. Déjalo vacío si no hay un sensor adecuado."
         }
       },
       "mapping": {

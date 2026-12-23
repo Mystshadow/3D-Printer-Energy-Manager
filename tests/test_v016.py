@@ -130,6 +130,15 @@ class RepeatedPrint(unittest.TestCase):
 
 class AdapterRegression(unittest.TestCase):
     def test_adapter_does_not_invalidate_provisional_id(self):
+        self.check_adapter_identity()
+
+    def test_adapter_delayed_timestamp_after_running(self):
+        self.check_adapter_identity(68.7, "status_first")
+
+    def test_adapter_delayed_timestamp_before_running(self):
+        self.check_adapter_identity(47.2, "id_first")
+
+    def check_adapter_identity(self, delay=4, order=None):
         import sys
         from types import ModuleType
         from unittest.mock import patch
@@ -154,7 +163,9 @@ class AdapterRegression(unittest.TestCase):
             tracker=mod.Tracker.__new__(mod.Tracker)
             tracker.meter=a.m;tracker.pending=False;tracker.config={"energy_entity":"sensor.energy","status_entity":"sensor.status","job_id_entity":"sensor.id"}
             tracker.rate=.254;tracker.persist=lambda:None;tracker.publish=lambda n:None
-            state={"energy":10.0,"status":("running","print",None),"identity":"id:temporary"}
+            identity = lambda sec: "sensor.id:"+(a.t+timedelta(seconds=sec)).isoformat()
+            state={"energy":10.0,"status":("prepare" if order else "running","print",None),
+                   "identity":identity(0) if order else "id:temporary"}
             tracker.read_energy=lambda:state["energy"]
             tracker.read_status=lambda:state["status"]
             tracker.read_identity=lambda:state["identity"]
@@ -162,12 +173,19 @@ class AdapterRegression(unittest.TestCase):
                 current[0]=a.t+timedelta(seconds=sec)
                 tracker.changed(SimpleNamespace(data={"entity_id":key}))
             event("sensor.status",0)
-            state["energy"]=10.002;state["identity"]="id:actual"
-            event("sensor.id",4)
+            state["energy"]=10.002
+            if order == "status_first":
+                state["status"]=("running","print",None)
+                event("sensor.status",delay)
+            state["identity"]=identity(delay) if order else "id:actual"
+            event("sensor.id",delay+.004)
+            if order == "id_first":
+                state["status"]=("running","print",None)
+                event("sensor.status",delay+.005)
             self.assertTrue(tracker.meter.data["job"]["valid"])
             self.assertFalse(tracker.meter.data["other_history"])
-            state["energy"]=10.1;event("sensor.energy",60)
+            state["energy"]=10.1;event("sensor.energy",120)
             state["status"]=("finish","standby","finish")
-            event("sensor.status",61)
+            event("sensor.status",121)
             self.assertAlmostEqual(tracker.meter.data["last"]["kwh"],.1)
             self.assertEqual(tracker.meter.data["lifetime"]["jobs"],1)

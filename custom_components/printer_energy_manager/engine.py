@@ -11,6 +11,9 @@ TRACE_LIMIT = 250
 # Only an explicitly observed new job can reconcile provisional IDs.
 IDENTITY_GRACE = 60
 IDENTITY_STABLE = 15
+PREPARATION_STATES = {"prepare", "init", "slicing"}
+RUNNING_STATES = {"running", "printing"}
+STARTUP_STATES = PREPARATION_STATES | RUNNING_STATES
 
 
 def number(value):
@@ -140,7 +143,7 @@ class Meter:
         boundary = job.get("previous_terminal")
         return stamp is not None and boundary is not None and stamp < datetime.fromisoformat(boundary).timestamp() - 2
 
-    def identity_action(self, identity, now):
+    def identity_action(self, identity, now, raw=None):
         """Distinguish late ID initialization from a real in-flight job change."""
         job = self.data["job"]
         if not job or self.data["category"] != "print" or not identity:
@@ -152,14 +155,33 @@ class Meter:
             return "stale"
         if not current:
             return "bind"
-        # During initial startup, an ID can be provisional. Accept a correction
-        # only for a continuously observed, explicit start, not a restored/partial job.
+        # Only a continuously observed explicit start can reconcile provisional IDs.
+        # A Bambu start timestamp may change when lengthy preparation ends.
         start = datetime.fromisoformat(job["start"]).timestamp()
         seen = job.get("identity_seen")
+        raw = raw if raw is not None else self.data["status"]
         if (job.get("explicit_start") and job["valid"] and not job.get("restored")
-                and seen and 0 <= now.timestamp() - start <= IDENTITY_GRACE
-                and 0 <= now.timestamp() - datetime.fromisoformat(seen).timestamp() <= IDENTITY_STABLE):
-            return "correct"
+                and seen and not job.get("startup_closed") and raw not in {"pause", "paused"}):
+            age = now.timestamp() - start
+            seen_age = now.timestamp() - datetime.fromisoformat(seen).timestamp()
+            running_since = job.get("running_since")
+            near_transition = (
+                not running_since or
+                (raw in RUNNING_STATES and
+                 0 <= now.timestamp() - datetime.fromisoformat(running_since).timestamp() <= IDENTITY_STABLE)
+            )
+            if (0 <= age <= IDENTITY_GRACE and 0 <= seen_age <= IDENTITY_STABLE
+                    and (not job.get("observed_preparation") or near_transition)):
+                return "correct"
+            # Extend the window only for actual timestamp identities during the
+            # first preparation → running transition, not arbitrary job IDs.
+            before = self._timestamp_identity(current)
+            after = self._timestamp_identity(identity)
+            if (job.get("observed_preparation") and raw in STARTUP_STATES
+                    and near_transition and before is not None and after is not None
+                    and current.partition(":")[0] == identity.partition(":")[0]
+                    and start - 2 <= before < after <= now.timestamp() + 5):
+                return "correct"
         return "split"
 
     def _time_buckets(self, now):
@@ -187,7 +209,7 @@ class Meter:
         if self.clock is None or now.timestamp() >= self.clock.timestamp():
             self.clock = now
         else:
-            self._invalidate()
+            self._invalidate(now, "clock_reversed")
         if self.data["started"] is None:
             self.data["started"] = now.isoformat()
         for p, k in keys(now).items():
@@ -197,9 +219,12 @@ class Meter:
             for old in sorted(b)[:-limit]:
                 del b[old]
 
-    def _invalidate(self):
-        if self.data["job"] is not None:
-            self.data["job"]["valid"] = False
+    def _invalidate(self, now=None, reason=None):
+        job = self.data["job"]
+        if job is not None:
+            if job["valid"] and now is not None and reason:
+                self.trace(now, "job_invalidated", reason=reason)
+            job["valid"] = False
 
     def meter(self, value, now, rate):
         self.advance(now)
@@ -215,7 +240,7 @@ class Meter:
             if not self.gap or self.data.get("last_meter_event") != "unavailable":
                 self.trace(now, "meter_unavailable")
             self.data["last_meter_event"] = "unavailable"
-            self._invalidate()
+            self._invalidate(now, "meter_unavailable")
             return
         if self.data.pop("last_meter_event", None) == "unavailable":
             self.trace(now, "meter_available")
@@ -226,13 +251,13 @@ class Meter:
         if value < previous:
             self.trace(now, "meter_reset")
             self.data["meter_gaps"] += 1
-            self._invalidate()
+            self._invalidate(now, "meter_reset")
             self.gap = self.data["gap"] = False
             return
         delta = value - previous
         category = "unknown" if self.gap else self.data["category"]
         if self.gap:
-            self._invalidate()
+            self._invalidate(now, "meter_gap")
         self.gap = self.data["gap"] = False
         cost = delta * rate
         # Paired intervals only: no old energy divided by new operating time.
@@ -297,8 +322,8 @@ class Meter:
             self.data["last_job_id"] = job["job_id"]
         self.data["job"] = None
 
-    def identity(self, job_id, now):
-        action = self.identity_action(job_id, now)
+    def identity(self, job_id, now, raw=None):
+        action = self.identity_action(job_id, now, raw)
         if action in ("same", "ignore"):
             return action
         job = self.data["job"]
@@ -307,7 +332,7 @@ class Meter:
         if action == "stale":
             job["stale_reported"] = True
         if action == "split":
-            self._invalidate()
+            self._invalidate(now, "identity_changed")
             self._outcome("interrupted", now)
             self._new_job(now, False, job_id)
         elif action in ("bind", "correct"):
@@ -331,9 +356,17 @@ class Meter:
             if job is None:
                 self._new_job(now, old in ("standby", "off") and self.meter_available, job_id)
             else:
-                self.identity(job_id, now)
+                self.identity(job_id, now, raw)
+            active = self.data["job"]
+            if raw in PREPARATION_STATES and not active.get("running_since") and not active.get("startup_closed"):
+                active["observed_preparation"] = True
+            elif raw in RUNNING_STATES:
+                active.setdefault("running_since", now.isoformat())
+            else:
+                # A pause or another phase must never reopen the startup window.
+                active["startup_closed"] = True
         elif category == "unknown":
-            self._invalidate()
+            self._invalidate(now, "status_unknown")
         elif job is not None:
             seconds = now.timestamp() - datetime.fromisoformat(job["start"]).timestamp()
             if job_id and job.get("job_id") and job_id != job["job_id"] and not self._stale_identity(job_id, job):
@@ -354,7 +387,8 @@ class Meter:
         seen = job.get("identity_seen") if job else None
         stable = not seen or bool(last_read and datetime.fromisoformat(last_read).timestamp() -
                                   datetime.fromisoformat(seen).timestamp() >= IDENTITY_STABLE)
-        reliable = (stable and job and job.get("valid") and job_id and job.get("job_id") == job_id
+        prepared_only = job and job.get("observed_preparation") and not job.get("running_since")
+        reliable = (stable and not prepared_only and job and job.get("valid") and job_id and job.get("job_id") == job_id
                     and category == "print" and self.data["category"] == "print"
                     and baseline is not None and value is not None and value >= baseline
                     and not self.gap and last_read
@@ -369,7 +403,7 @@ class Meter:
             return
         if baseline is not None:
             self.gap = self.data["gap"] = True
-            self._invalidate()
+            self._invalidate(now, "restore_unverified")
         self.data["category"] = "unknown"
         # A newly observed active job cannot be identified as the old one.
         if job and (category == "print" or terminal == "finish") and (not job_id or job.get("job_id") != job_id):

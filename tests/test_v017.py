@@ -203,6 +203,8 @@ class Flow(unittest.IsolatedAsyncioTestCase):
                             SelectSelector=lambda x:x,SelectSelectorConfig=lambda **x:x,
                             SelectSelectorMode=SimpleNamespace(DROPDOWN="dropdown"))
         mods["homeassistant.helpers"].selector=sel
+        mods["homeassistant.helpers"].entity_registry=SimpleNamespace(
+            async_get=lambda hass: SimpleNamespace(async_get=lambda entity_id: None))
         mods["pem017.const"]=c;mods["pem017.engine"]=engine
         for name in ("notifications","notify_targets"):
             mods["pem017."+name]=load(name)

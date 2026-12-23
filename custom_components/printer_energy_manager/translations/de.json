@@ -44,14 +44,14 @@
       },
       "details": {
         "title": "Druckinformationen",
-        "description": "Alle Felder sind optional. Eine stabile Auftrags-ID ermöglicht die Fortsetzung nach einem Neustart.",
+        "description": "Alle Felder sind optional. Die Druckerkennung hilft, einen laufenden Druck nach einem Neustart fortzusetzen.",
         "data": {
           "name_entity": "Druckname (optional)",
           "remaining_entity": "Restzeitsensor (optional, s/min/h/d)",
-          "job_id_entity": "Eindeutiger Druckauftrags-ID-Sensor (optional)"
+          "job_id_entity": "Druckerkennung nach Neustart (optional, empfohlen)"
         },
         "data_description": {
-          "job_id_entity": "Wähle einen Wert, der je Druckauftrag eindeutig ist und während des Drucks sowie nach Neustarts gleich bleibt. Bei Bambu Lab kann die Startzeit genutzt werden, sofern sie Neustarts unverändert übersteht und sich bei jedem neuen Druck ändert."
+          "job_id_entity": "Damit ein laufender Druck nach einem HA-Neustart wiedererkannt werden kann: Wähle bei Bambu Lab möglichst den Sensor „Startzeit“ dieses Druckers. Bei anderen Druckern nutze eine pro Druck eindeutige ID, die während des Drucks und über Neustarts stabil bleibt. Ohne geeigneten Sensor leer lassen."
         }
       },
       "notifications": {
@@ -65,7 +65,7 @@
       },
       "confirm": {
         "title": "Einrichtung bestätigen",
-        "description": "Drucker: {name}\nStatus: {status}\nEnergiezähler: {energy}\nLeistungssensor: {power}\nStromschalter: {switch}\nAuftrags-ID: {job}\n\nBestätige die Auswahl. Die Dashboard-Ressource wird bei über die Oberfläche verwalteten Ressourcen automatisch registriert."
+        "description": "Drucker: {name}\nStatus: {status}\nEnergiezähler: {energy}\nLeistungssensor: {power}\nStromschalter: {switch}\nAuftrags-ID: {job}\n\nBestätige die Auswahl. Die Dashboard-Ressource wird bei über die Oberfläche verwalteten Ressourcen automatisch registriert. Falls die Karte noch nicht angezeigt wird, lade den Browser oder die HA-App vollständig neu (am PC ggf. Strg+F5)."
       }
     },
     "error": {
@@ -97,13 +97,13 @@
           "status_profile": "Statusprofil",
           "name_entity": "Druckname (optional)",
           "remaining_entity": "Restzeitsensor (optional, s/min/h/d)",
-          "job_id_entity": "Eindeutiger Druckauftrags-ID-Sensor (optional)",
+          "job_id_entity": "Druckerkennung nach Neustart (optional, empfohlen)",
           "notify_target": "Benachrichtigungsziel",
           "notify_dashboard_path": "Optional: Dashboard-Pfad (für App-Ziele mit Dashboard-Link)"
         },
         "data_description": {
           "switch_entity": "Wähle die Steckdose des Druckers. Sie wird nur ausgelesen, niemals geschaltet.",
-          "job_id_entity": "Wähle einen Wert, der je Druckauftrag eindeutig ist und während des Drucks sowie nach Neustarts gleich bleibt. Bei Bambu Lab kann die Startzeit genutzt werden, sofern sie Neustarts unverändert übersteht und sich bei jedem neuen Druck ändert."
+          "job_id_entity": "Damit ein laufender Druck nach einem HA-Neustart wiedererkannt werden kann: Wähle bei Bambu Lab möglichst den Sensor „Startzeit“ dieses Druckers. Bei anderen Druckern nutze eine pro Druck eindeutige ID, die während des Drucks und über Neustarts stabil bleibt. Ohne geeigneten Sensor leer lassen."
         }
       },
       "mapping": {

@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## 1.0.0-rc.2 – Release Candidate
+- Vorläufige Startzeit-IDs bei beobachteter Druckvorbereitung und erster Running-Phase korrigieren, einschließlich der dokumentierten Verzögerungen von 18,9, 47,2 und 68,7 Sekunden. Späte echte Wechsel, Pausen, unbestätigte Wiederaufnahme und Messlücken bleiben konservativ.
+- Besserer Hilfetext zur Wiedererkennung nach Neustart; eindeutigen Startzeit-Sensor desselben Bambu-Geräts bei Neueinrichtung vorschlagen. Keine automatische Änderung vorhandener Einstellungen.
+- Prognosehinweis zur Aufheizphase und Browser-Neuladen im Assistenten (alle sieben Sprachen).
+- Diagnose ergänzt: Grund für Ungültigkeit einer zuvor gültigen Messung; Version aktualisiert.
+- Manifest-Kategorie, Config-Entry-only-Schema und Node-24-kompatible CI-Actions vorbereitet. Lokale Tests bestanden; GitHub-Validierungen vor Veröffentlichung ausführen.
+- Storage-Schema, Domain und Historie unverändert. Keine nachträgliche Korrektur alter Teilmessungen.
+- Offline-Zustände werden weiterhin nicht als vollständiger Druck angenommen; Ursachen weiterer Meldelücken und Neustarts werden beim Praxistest untersucht.
+
 ## 1.0.0-rc.1 – Release Candidate
 - Funktionsstand der Beta 0.1.8 unverändert; Versionskennung und Dokumentation aktualisiert. Für GitHub/Marketplace wurden ausschließlich Manifest-Metadaten, Repository-Dateien und anonymisierte Testdaten ergänzt.
 - Feldtest vom 19.12.2026: Schalterauswahl gespeichert, Ressourcenaktualisierung geprüft, Aus-/Einschalten beider Bambu-Drucker ohne fälschliche Druckaufträge. Alle Bilanzprüfungen in den beiden abschließenden Diagnosen ohne Abweichung.

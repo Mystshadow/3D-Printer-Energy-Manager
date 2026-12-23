@@ -130,14 +130,14 @@ class Tracker:
         if e == self.config.get("job_id_entity"):
             self.meter.trace(now, "identity_signal", present=bool(identity), category=category,
                              matches_active=bool(job and identity and job.get("job_id") == identity))
-        if category == "print" and self.meter.identity_action(identity, now) == "split":
+        if category == "print" and self.meter.identity_action(identity, now, raw) == "split":
             self.meter.gap = self.meter.data["gap"] = True
             self.meter.meter(self.read_energy(), now, self.rate)
-            self.meter.identity(identity, now)
+            self.meter.identity(identity, now, raw)
         if e == self.config["energy_entity"]:
             self.meter.meter(self.read_energy(), now, self.rate)
         elif e in (self.config["status_entity"], self.config.get("switch_entity")):
-            if category != "print" and self.meter.identity_action(identity, now) == "split":
+            if category != "print" and self.meter.identity_action(identity, now, raw) == "split":
                 self.meter.gap = self.meter.data["gap"] = True
             self.meter.meter(self.read_energy(), now, self.rate)
             old_last = self.meter.data["last"]
@@ -146,11 +146,11 @@ class Tracker:
                 if self.config.get("notify_action") or self.config.get("notify_entity"):
                     self.hass.async_create_task(self.notify(dict(self.meter.data["last"])))
         elif e == self.config.get("job_id_entity"):
-            self.meter.identity(identity, now)
+            self.meter.identity(identity, now, raw)
         elif e == self.config.get("power_entity"):
             self.meter.record_power(self.read_power(), now)
         if category == "print" and e != self.config["status_entity"] and e != self.config.get("job_id_entity"):
-            self.meter.identity(identity, now)
+            self.meter.identity(identity, now, raw)
         self.persist()
         self.publish(now)
 

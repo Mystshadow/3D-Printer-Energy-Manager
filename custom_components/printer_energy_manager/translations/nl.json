@@ -44,14 +44,14 @@
       },
       "details": {
         "title": "Printinformatie",
-        "description": "Alle velden zijn optioneel. Een stabiel taak-ID maakt hervatten na herstart mogelijk.",
+        "description": "Alle velden zijn optioneel. Printherkenning helpt de meting na een herstart voort te zetten.",
         "data": {
           "name_entity": "Printnaam (optioneel)",
           "remaining_entity": "Resttijdsensor (optioneel, s/min/h/d)",
-          "job_id_entity": "Unieke taak-ID-sensor (optioneel)"
+          "job_id_entity": "Printherkenning na herstart (optioneel, aanbevolen)"
         },
         "data_description": {
-          "job_id_entity": "Kies een unieke waarde per print die tijdens het printen en na herstarts gelijk blijft. Probeer bij Bambu Lab de starttijdsensor en controleer of deze stabiel is en voor elke print verschilt."
+          "job_id_entity": "Om een lopende print na een herstart van Home Assistant te herkennen, kies bij Bambu Lab indien geschikt de starttijdsensor van deze printer. Gebruik bij andere printers een unieke ID per print die tijdens de print en na herstarts gelijk blijft. Laat leeg als er geen geschikte sensor is."
         }
       },
       "notifications": {
@@ -65,7 +65,7 @@
       },
       "confirm": {
         "title": "Configuratie bevestigen",
-        "description": "Printer: {name}\nStatus: {status}\nEnergiemeter: {energy}\nVermogen: {power}\nSchakelaar: {switch}\nTaak-ID: {job}\n\nBevestig de selectie. De dashboardresource wordt automatisch geregistreerd bij beheer via de interface."
+        "description": "Printer: {name}\nStatus: {status}\nEnergiemeter: {energy}\nVermogen: {power}\nSchakelaar: {switch}\nTaak-ID: {job}\n\nBevestig de selectie. De dashboardresource wordt automatisch geregistreerd bij beheer via de interface. Als de kaart nog niet zichtbaar is, herlaad de browser of HA-app volledig (op pc zo nodig Ctrl+F5)."
       }
     },
     "error": {
@@ -97,13 +97,13 @@
           "status_profile": "Statusprofiel",
           "name_entity": "Printnaam (optioneel)",
           "remaining_entity": "Resttijdsensor (optioneel, s/min/h/d)",
-          "job_id_entity": "Unieke taak-ID-sensor (optioneel)",
+          "job_id_entity": "Printherkenning na herstart (optioneel, aanbevolen)",
           "notify_target": "Meldingsbestemming",
           "notify_dashboard_path": "Dashboardpad (optioneel)"
         },
         "data_description": {
           "switch_entity": "Selecteer het stopcontact van de printer. Alleen uitlezen, nooit schakelen.",
-          "job_id_entity": "Kies een unieke waarde per print die tijdens het printen en na herstarts gelijk blijft. Probeer bij Bambu Lab de starttijdsensor en controleer of deze stabiel is en voor elke print verschilt."
+          "job_id_entity": "Om een lopende print na een herstart van Home Assistant te herkennen, kies bij Bambu Lab indien geschikt de starttijdsensor van deze printer. Gebruik bij andere printers een unieke ID per print die tijdens de print en na herstarts gelijk blijft. Laat leeg als er geen geschikte sensor is."
         }
       },
       "mapping": {

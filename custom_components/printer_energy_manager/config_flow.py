@@ -46,6 +46,24 @@ def price_fields(values):
     }
 
 
+def suggested_job_id(hass, status_entity):
+    """Offer the enabled Bambu Start Time sensor of the selected printer only."""
+    from homeassistant.helpers import entity_registry as er
+    registry = er.async_get(hass)
+    status = registry.async_get(status_entity)
+    if not status or status.platform != "bambu_lab" or not status.device_id:
+        return ""
+    candidates = [
+        item.entity_id for item in er.async_entries_for_device(registry, status.device_id)
+        if item.platform == "bambu_lab" and item.entity_id.startswith("sensor.")
+        and item.disabled_by is None
+        and (getattr(item, "translation_key", None) == "start_time"
+             or item.unique_id.endswith("_start_time"))
+        and getattr(item, "original_device_class", None) == "timestamp"
+    ]
+    return candidates[0] if len(candidates) == 1 else ""
+
+
 def info_fields(values):
     return {**entity("name_entity", values), **entity("remaining_entity", values), **entity("job_id_entity", values)}
 
@@ -185,7 +203,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             v.update({k: user_input.get(k, "") for k in ("name_entity", "remaining_entity", "job_id_entity")})
             return await self.async_step_notifications()
-        return self.async_show_form(step_id="details", data_schema=vol.Schema(info_fields(v)))
+        # Suggest, never enforce; the normal optional selector can be cleared.
+        defaults = {**v}
+        if not defaults.get("job_id_entity"):
+            defaults["job_id_entity"] = suggested_job_id(self.hass, v["status_entity"])
+        return self.async_show_form(step_id="details", data_schema=vol.Schema(info_fields(defaults)))
 
     async def async_step_notifications(self, user_input=None):
         v = self._pem_values

@@ -4,6 +4,9 @@
   "after_dependencies": [
     "lovelace"
   ],
+  "categories": [
+    "energy.meters_monitoring"
+  ],
   "codeowners": [
     "@Mystshadow"
   ],
@@ -17,5 +20,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Mystshadow/3D-Printer-Energy-Manager/issues",
   "requirements": [],
-  "version": "1.0.0-rc.1"
+  "version": "1.0.0-rc.2"
 }

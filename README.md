@@ -2,7 +2,7 @@
 
 [Deutsch – vollständige Anleitung](README.de.md)
 
-**Release candidate: 1.0.0-rc.1** — early testing, not yet a stable release.
+**Release candidate: 1.0.0-rc.2** — public pre-release for testing, not yet a stable release.
 A local Home Assistant custom integration for monitoring the energy consumption
 and electricity costs of one or more 3D printers. It reads existing Home
 Assistant entities and never controls a printer or switches its power.
@@ -30,10 +30,7 @@ Assistant entities and never controls a printer or switches its power.
 
 ## Installation
 
-This repository is intended for installation as a custom integration repository
-in HACS or the Home Assistant Marketplace. Add the repository URL
-https://github.com/Mystshadow/3D-Printer-Energy-Manager as a custom repository, select the integration type if
-prompted, install the release candidate and restart Home Assistant.
+Add https://github.com/Mystshadow/3D-Printer-Energy-Manager as a custom integration repository in Home Assistant Marketplace or HACS. Enable pre-releases and select 1.0.0-rc.2. Finish all prints and make a backup before updating. Restart Home Assistant and reload the browser. Do not remove existing integration entries or delete their stored data.
 
 For manual installation, copy the complete
 `custom_components/printer_energy_manager` directory to the
@@ -61,12 +58,11 @@ Operating time is printing plus standby. Powered-off and unassigned time
 are reported separately. Print averages and CSV export include completed,
 fully measured successful jobs only. A cumulative energy counter cannot
 allocate every small increment exactly at a status or calendar boundary.
-Live cost forecasts are estimates, not guaranteed final totals.
+Live cost forecasts can be substantially too high or low during heating and are updated during printing. RC2 reconciles timestamp IDs observed during preparation and the first running transition. Genuine late ID changes and unavailable inputs still invalidate an uncertain measurement.
 
 ## Testing and support
 
-RC1 has been exercised on H2C and X1C; longer everyday tests and independent
-setup testing are ongoing. Other printer models have not been verified.
+RC1 has been exercised on H2C and X1C. RC2 has passed local automated tests and initial X1C field testing; longer everyday tests and independent testing are ongoing. Other printer models have not been verified.
 Download diagnostics from the integration entry menu if you encounter an
 issue. Review the system metadata and filename before sharing.
 

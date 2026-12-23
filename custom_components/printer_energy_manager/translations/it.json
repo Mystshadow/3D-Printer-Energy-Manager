@@ -44,14 +44,14 @@
       },
       "details": {
         "title": "Informazioni di stampa",
-        "description": "Tutti i campi sono facoltativi. Un ID stabile consente la ripresa dopo il riavvio.",
+        "description": "Tutti i campi sono facoltativi. Il riconoscimento aiuta a riprendere il monitoraggio dopo il riavvio.",
         "data": {
           "name_entity": "Nome stampa (facoltativo)",
           "remaining_entity": "Sensore tempo rimanente (facoltativo, s/min/h/d)",
-          "job_id_entity": "Sensore ID univoco lavoro (facoltativo)"
+          "job_id_entity": "Riconoscimento della stampa dopo il riavvio (facoltativo, consigliato)"
         },
         "data_description": {
-          "job_id_entity": "Scegli un valore univoco per stampa, stabile durante la stampa e dopo i riavvii. Per Bambu Lab, prova il sensore dell’ora di inizio e verifica che sia stabile e diverso per ogni stampa."
+          "job_id_entity": "Per riconoscere una stampa in corso dopo il riavvio di Home Assistant, seleziona il sensore dell’ora di inizio di questa stampante Bambu Lab, se adatto. Per altre stampanti usa un ID univoco per stampa, stabile durante la stampa e dopo i riavvii. Lascia vuoto se non esiste un sensore adatto."
         }
       },
       "notifications": {
@@ -65,7 +65,7 @@
       },
       "confirm": {
         "title": "Conferma configurazione",
-        "description": "Stampante: {name}\nStato: {status}\nContatore: {energy}\nPotenza: {power}\nInterruttore: {switch}\nID: {job}\n\nConferma la selezione. La risorsa della dashboard viene registrata automaticamente se gestita dall’interfaccia."
+        "description": "Stampante: {name}\nStato: {status}\nContatore: {energy}\nPotenza: {power}\nInterruttore: {switch}\nID: {job}\n\nConferma la selezione. La risorsa della dashboard viene registrata automaticamente se gestita dall’interfaccia. Se la scheda non appare, ricarica completamente il browser o l’app HA (Ctrl+F5 sul PC se necessario)."
       }
     },
     "error": {
@@ -97,13 +97,13 @@
           "status_profile": "Profilo degli stati",
           "name_entity": "Nome stampa (facoltativo)",
           "remaining_entity": "Sensore tempo rimanente (facoltativo, s/min/h/d)",
-          "job_id_entity": "Sensore ID univoco lavoro (facoltativo)",
+          "job_id_entity": "Riconoscimento della stampa dopo il riavvio (facoltativo, consigliato)",
           "notify_target": "Destinazione notifica",
           "notify_dashboard_path": "Percorso dashboard (facoltativo)"
         },
         "data_description": {
           "switch_entity": "Seleziona la presa della stampante. Solo lettura, nessun comando.",
-          "job_id_entity": "Scegli un valore univoco per stampa, stabile durante la stampa e dopo i riavvii. Per Bambu Lab, prova il sensore dell’ora di inizio e verifica che sia stabile e diverso per ogni stampa."
+          "job_id_entity": "Per riconoscere una stampa in corso dopo il riavvio di Home Assistant, seleziona il sensore dell’ora di inizio di questa stampante Bambu Lab, se adatto. Per altre stampanti usa un ID univoco per stampa, stabile durante la stampa e dopo i riavvii. Lascia vuoto se non esiste un sensore adatto."
         }
       },
       "mapping": {
