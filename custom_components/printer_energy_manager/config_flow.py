@@ -64,8 +64,25 @@ def suggested_job_id(hass, status_entity):
     return candidates[0] if len(candidates) == 1 else ""
 
 
+def suggested_image(hass, status_entity):
+    """Offer only a uniquely identified, enabled Bambu cover image on the same device."""
+    from homeassistant.helpers import entity_registry as er
+    registry = er.async_get(hass)
+    status = registry.async_get(status_entity)
+    if not status or status.platform != "bambu_lab" or not status.device_id:
+        return ""
+    candidates = [
+        item.entity_id for item in er.async_entries_for_device(registry, status.device_id)
+        if item.platform == "bambu_lab" and item.entity_id.startswith("image.")
+        and item.disabled_by is None
+        and (getattr(item, "translation_key", None) == "cover_image"
+             or item.unique_id.endswith("_cover_image"))
+    ]
+    return candidates[0] if len(candidates) == 1 else ""
+
+
 def info_fields(values):
-    return {**entity("name_entity", values), **entity("remaining_entity", values), **entity("job_id_entity", values)}
+    return {**entity("name_entity", values), **entity("remaining_entity", values), **entity("job_id_entity", values), **entity("image_entity", values, domain="image")}
 
 
 def notification_fields(values, choices, selected):
@@ -201,12 +218,14 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_details(self, user_input=None):
         v = self._pem_values
         if user_input is not None:
-            v.update({k: user_input.get(k, "") for k in ("name_entity", "remaining_entity", "job_id_entity")})
+            v.update({k: user_input.get(k, "") for k in ("name_entity", "remaining_entity", "job_id_entity", "image_entity")})
             return await self.async_step_notifications()
         # Suggest, never enforce; the normal optional selector can be cleared.
         defaults = {**v}
         if not defaults.get("job_id_entity"):
             defaults["job_id_entity"] = suggested_job_id(self.hass, v["status_entity"])
+        if not defaults.get("image_entity"):
+            defaults["image_entity"] = suggested_image(self.hass, v["status_entity"])
         return self.async_show_form(step_id="details", data_schema=vol.Schema(info_fields(defaults)))
 
     async def async_step_notifications(self, user_input=None):
@@ -261,12 +280,12 @@ class OptionsFlow(config_entries.OptionsFlow):
         selected = user_input["notify_target"] if user_input else selected_target(saved)
         errors = {}
         if user_input is not None:
-            for key in ("name_entity", "remaining_entity", "job_id_entity", "switch_entity", "notify_dashboard_path"):
+            for key in ("name_entity", "remaining_entity", "job_id_entity", "image_entity", "switch_entity", "notify_dashboard_path"):
                 v[key] = user_input.get(key, "")
             if (error := apply_notification_choice(v, selected, choices)):
                 errors["base"] = error
             else:
-                self._pem_values = {k: v[k] for k in ("price", "precision", "name_entity", "remaining_entity", "job_id_entity",
+                self._pem_values = {k: v[k] for k in ("price", "precision", "name_entity", "remaining_entity", "job_id_entity", "image_entity",
                     "switch_entity", "notify_dashboard_path", "notify_action", "notify_entity", "status_profile", *STATUS_KEYS)}
                 self._pem_source_config = v
                 if v["status_profile"] != "custom":

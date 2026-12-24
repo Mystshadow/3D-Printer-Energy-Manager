@@ -48,10 +48,12 @@
         "data": {
           "name_entity": "Print name (optional)",
           "remaining_entity": "Remaining time sensor (optional, s/min/h/d)",
-          "job_id_entity": "Print recognition after restart (optional, recommended)"
+          "job_id_entity": "Print recognition after restart (optional, recommended)",
+          "image_entity": "Print cover image (optional)"
         },
         "data_description": {
-          "job_id_entity": "To recognise a running print after a Home Assistant restart, select this printer's Start Time sensor for Bambu Lab if suitable. For other printers, use a unique per-print ID that remains stable during the print and across restarts. Leave blank if no suitable sensor exists."
+          "job_id_entity": "To recognise a running print after a Home Assistant restart, select this printer's Start Time sensor for Bambu Lab if suitable. For other printers, use a unique per-print ID that remains stable during the print and across restarts. Leave blank if no suitable sensor exists.",
+          "image_entity": "Select an image entity providing the current print preview. Only shown during the active print if the image has been updated for this job; no image is saved in history."
         }
       },
       "notifications": {
@@ -99,11 +101,13 @@
           "remaining_entity": "Remaining time sensor (optional, s/min/h/d)",
           "job_id_entity": "Print recognition after restart (optional, recommended)",
           "notify_target": "Notification destination",
-          "notify_dashboard_path": "Optional: dashboard path (for app destinations with dashboard link)"
+          "notify_dashboard_path": "Optional: dashboard path (for app destinations with dashboard link)",
+          "image_entity": "Print cover image (optional)"
         },
         "data_description": {
           "switch_entity": "Select the printer's power outlet. It is read only, never controlled.",
-          "job_id_entity": "To recognise a running print after a Home Assistant restart, select this printer's Start Time sensor for Bambu Lab if suitable. For other printers, use a unique per-print ID that remains stable during the print and across restarts. Leave blank if no suitable sensor exists."
+          "job_id_entity": "To recognise a running print after a Home Assistant restart, select this printer's Start Time sensor for Bambu Lab if suitable. For other printers, use a unique per-print ID that remains stable during the print and across restarts. Leave blank if no suitable sensor exists.",
+          "image_entity": "Select an image entity providing the current print preview. Only shown during the active print if the image has been updated for this job; no image is saved in history."
         }
       },
       "mapping": {

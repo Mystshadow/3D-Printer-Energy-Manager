@@ -48,10 +48,12 @@
         "data": {
           "name_entity": "Nome stampa (facoltativo)",
           "remaining_entity": "Sensore tempo rimanente (facoltativo, s/min/h/d)",
-          "job_id_entity": "Riconoscimento della stampa dopo il riavvio (facoltativo, consigliato)"
+          "job_id_entity": "Riconoscimento della stampa dopo il riavvio (facoltativo, consigliato)",
+          "image_entity": "Immagine di anteprima della stampa (facoltativa)"
         },
         "data_description": {
-          "job_id_entity": "Per riconoscere una stampa in corso dopo il riavvio di Home Assistant, seleziona il sensore dell’ora di inizio di questa stampante Bambu Lab, se adatto. Per altre stampanti usa un ID univoco per stampa, stabile durante la stampa e dopo i riavvii. Lascia vuoto se non esiste un sensore adatto."
+          "job_id_entity": "Per riconoscere una stampa in corso dopo il riavvio di Home Assistant, seleziona il sensore dell’ora di inizio di questa stampante Bambu Lab, se adatto. Per altre stampanti usa un ID univoco per stampa, stabile durante la stampa e dopo i riavvii. Lascia vuoto se non esiste un sensore adatto.",
+          "image_entity": "Seleziona un’entità immagine per l’anteprima. Viene mostrata solo durante la stampa attiva se aggiornata per questo lavoro. Nessuna immagine salvata nella cronologia."
         }
       },
       "notifications": {
@@ -99,11 +101,13 @@
           "remaining_entity": "Sensore tempo rimanente (facoltativo, s/min/h/d)",
           "job_id_entity": "Riconoscimento della stampa dopo il riavvio (facoltativo, consigliato)",
           "notify_target": "Destinazione notifica",
-          "notify_dashboard_path": "Percorso dashboard (facoltativo)"
+          "notify_dashboard_path": "Percorso dashboard (facoltativo)",
+          "image_entity": "Immagine di anteprima della stampa (facoltativa)"
         },
         "data_description": {
           "switch_entity": "Seleziona la presa della stampante. Solo lettura, nessun comando.",
-          "job_id_entity": "Per riconoscere una stampa in corso dopo il riavvio di Home Assistant, seleziona il sensore dell’ora di inizio di questa stampante Bambu Lab, se adatto. Per altre stampanti usa un ID univoco per stampa, stabile durante la stampa e dopo i riavvii. Lascia vuoto se non esiste un sensore adatto."
+          "job_id_entity": "Per riconoscere una stampa in corso dopo il riavvio di Home Assistant, seleziona il sensore dell’ora di inizio di questa stampante Bambu Lab, se adatto. Per altre stampanti usa un ID univoco per stampa, stabile durante la stampa e dopo i riavvii. Lascia vuoto se non esiste un sensore adatto.",
+          "image_entity": "Seleziona un’entità immagine per l’anteprima. Viene mostrata solo durante la stampa attiva se aggiornata per questo lavoro. Nessuna immagine salvata nella cronologia."
         }
       },
       "mapping": {

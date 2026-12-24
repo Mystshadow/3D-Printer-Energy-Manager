@@ -1,11 +1,14 @@
 """Event-driven HA adapter. No polling of printer or meter."""
 import logging
+from copy import deepcopy
+from datetime import datetime
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from .const import DOMAIN, entry_config, classify_status
-from .engine import Meter, energy_kwh, power_w, parse_statuses, remaining_seconds
+from .engine import (Meter, energy_kwh, power_w, remaining_seconds,
+                     IDENTITY_STABLE, STATUS_GAP_LIMIT, TRANSIENT_STATES, RUNNING_STATES)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -18,6 +21,8 @@ class Tracker:
         self.unsubs = []
         self.rate = float(self.config["price"])
         self._await_status_after_on = False
+        self._status_gap = None
+        self._gap_timer = None
 
     def read_energy(self):
         s = self.hass.states.get(self.config["energy_entity"])
@@ -98,6 +103,89 @@ class Tracker:
         if not self.pending:
             self.store.async_delay_save(lambda: self.meter.data, 5)
 
+    def _end_status_gap(self, now, reason, recover=False):
+        gap = getattr(self, "_status_gap", None)
+        if not gap:
+            return
+        if recover:
+            self.meter = gap["candidate"]
+        timer = getattr(self, "_gap_timer", None)
+        if timer is not None:
+            timer.cancel()
+        self._gap_timer = None
+        self._status_gap = None
+        self.meter.trace(now, "status_gap_resolved", decision="bridged" if recover else "rejected",
+                         reason=reason, seconds=round(now.timestamp() - gap["at"].timestamp(), 3))
+
+    @callback
+    def _expire_status_gap(self):
+        now = dt_util.now()
+        self._end_status_gap(now, "timeout")
+        self.persist()
+        self.publish(now)
+
+    def _process_status_gap(self, now, raw, category, identity, entity):
+        """Keep a bounded speculative copy; persist only conservative accounting.
+
+        Publish the last committed totals until a same-ID running status returns.
+        Never decrease a published cumulative category sensor when resolving a gap.
+        Restart, missing ID, power-off, reset, or unavailable meter reject recovery.
+        """
+        gap = getattr(self, "_status_gap", None)
+        source = self.config["status_entity"]
+        if gap:
+            candidate = gap["candidate"]
+            energy = self.read_energy()
+            elapsed = now.timestamp() - gap["at"].timestamp()
+            same_name = True
+            if gap["name"]:
+                name, _ = self.read_metadata()
+                same_name = not name or name == gap["name"]
+            if not 0 <= elapsed <= STATUS_GAP_LIMIT:
+                reason = "timeout"
+            elif self.read_switch() != "on":
+                reason = "switch_not_on"
+            elif identity != gap["identity"] or not same_name:
+                reason = "identity_unverified"
+            elif energy is None or energy < candidate.data["baseline"]:
+                reason = "meter_unverified"
+            elif not ((category == "unknown" and raw in TRANSIENT_STATES)
+                      or (category == "print" and raw in RUNNING_STATES)):
+                reason = "status_changed"
+            else:
+                if entity == source and category == "print":
+                    self._end_status_gap(now, "same_running_job", recover=True)
+                    return
+                if entity in (self.config["energy_entity"], source, self.config.get("switch_entity")):
+                    candidate.meter(energy, now, self.rate)
+                candidate.advance(now)
+                candidate.record_power(self.read_power(), now)
+                candidate.metadata(*self.read_metadata())
+                return
+            self._end_status_gap(now, reason)
+            return
+        job = self.meter.data["job"]
+        if not (entity == source and category == "unknown" and raw in TRANSIENT_STATES
+                and self.meter.data["category"] == "print" and self.meter.data["status"] in RUNNING_STATES
+                and job and job["valid"] and identity and job.get("job_id") == identity
+                and self.config.get("switch_entity") and self.read_switch() == "on"
+                and not self.meter.gap and self.meter.meter_available):
+            return
+        seen = job.get("identity_seen")
+        if not seen or now.timestamp() - datetime.fromisoformat(seen).timestamp() < IDENTITY_STABLE:
+            return
+        value = self.read_energy()
+        if value is None or self.meter.data["baseline"] is None or value < self.meter.data["baseline"]:
+            return
+        # The boundary sample belongs to the previously observed running state.
+        self.meter.meter(value, now, self.rate)
+        self.meter.trace(now, "status_gap_started", status=raw)
+        candidate = deepcopy(self.meter)
+        candidate.data["job"]["startup_closed"] = True
+        self._status_gap = {"at": now, "identity": identity, "name": job.get("name"),
+                            "candidate": candidate, "committed": self.meter.snapshot(now, self.rate)}
+        self._gap_timer = self.hass.loop.call_later(STATUS_GAP_LIMIT, self._expire_status_gap)
+
     @callback
     def changed(self, event):
         e = event.data["entity_id"]
@@ -127,19 +215,21 @@ class Tracker:
         identity = self.read_identity()
         job = self.meter.data["job"]
         raw, category, terminal = self.read_status()
+        self._process_status_gap(now, raw, category, identity, e)
         if e == self.config.get("job_id_entity"):
             self.meter.trace(now, "identity_signal", present=bool(identity), category=category,
                              matches_active=bool(job and identity and job.get("job_id") == identity))
         if category == "print" and self.meter.identity_action(identity, now, raw) == "split":
             self.meter.gap = self.meter.data["gap"] = True
-            self.meter.meter(self.read_energy(), now, self.rate)
+            self.meter.meter(self.read_energy(), now, self.rate, gap_reason="identity_changed")
             self.meter.identity(identity, now, raw)
         if e == self.config["energy_entity"]:
             self.meter.meter(self.read_energy(), now, self.rate)
         elif e in (self.config["status_entity"], self.config.get("switch_entity")):
-            if category != "print" and self.meter.identity_action(identity, now, raw) == "split":
+            split = category != "print" and self.meter.identity_action(identity, now, raw) == "split"
+            if split:
                 self.meter.gap = self.meter.data["gap"] = True
-            self.meter.meter(self.read_energy(), now, self.rate)
+            self.meter.meter(self.read_energy(), now, self.rate, gap_reason="identity_changed" if split else "meter_gap")
             old_last = self.meter.data["last"]
             self.meter.status(raw, category, terminal, now, identity)
             if self.meter.data["last"] is not old_last and self.meter.data["last"] is not None:
@@ -163,6 +253,9 @@ class Tracker:
             self.persist()
             self.publish(now)
             return
+        if getattr(self, "_status_gap", None):
+            raw, category, _ = self.read_status()
+            self._process_status_gap(now, raw, category, self.read_identity(), None)
         self.meter.advance(now)
         if now.minute == 0:
             self.meter.record_power(self.read_power(), now)
@@ -179,7 +272,16 @@ class Tracker:
             meter._invalidate()
         meter.metadata(*self.read_metadata())
         meter.record_power(self.read_power(), now)
-        self.snapshot = meter.snapshot(now, self.rate)
+        live = meter.snapshot(now, self.rate)
+        gap = getattr(self, "_status_gap", None)
+        if gap:
+            self.snapshot = {**gap["committed"], "status": live["status"],
+                             "category": live["category"], "job": live["job"],
+                             "power": live["power"], "meter_available": live["meter_available"],
+                             "status_gap_pending": True}
+            # Do not expose provisional job totals as reliable.
+        else:
+            self.snapshot = live
         for listener in list(self.listeners):
             listener()
 
@@ -214,6 +316,8 @@ class Tracker:
             remove()
         self.unsubs.clear()
         if not self.pending:
-            self.meter.advance(dt_util.now())
+            now = dt_util.now()
+            self._end_status_gap(now, "tracker_stopped")
+            self.meter.advance(now)
         self.meter.trace(dt_util.now(), "tracker_stopped", pending_restore=self.pending)
         await self.store.async_save(self.meter.data)

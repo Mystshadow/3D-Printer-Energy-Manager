@@ -11,6 +11,8 @@ TRACE_LIMIT = 250
 # Only an explicitly observed new job can reconcile provisional IDs.
 IDENTITY_GRACE = 60
 IDENTITY_STABLE = 15
+STATUS_GAP_LIMIT = 120
+TRANSIENT_STATES = {"offline", "unknown", "unavailable"}
 PREPARATION_STATES = {"prepare", "init", "slicing"}
 RUNNING_STATES = {"running", "printing"}
 STARTUP_STATES = PREPARATION_STATES | RUNNING_STATES
@@ -180,7 +182,16 @@ class Meter:
             if (job.get("observed_preparation") and raw in STARTUP_STATES
                     and near_transition and before is not None and after is not None
                     and current.partition(":")[0] == identity.partition(":")[0]
-                    and start - 2 <= before < after <= now.timestamp() + 5):
+                    and before < after <= now.timestamp() + 5
+                    and (
+                        start - 2 <= before
+                        # Real Bambu reports initially use the minute-rounded
+                        # start, then a seconds-precision timestamp of the same
+                        # preparation onset (often BEFORE HA observed prepare).
+                        or (before == int(start // 60) * 60
+                            and start - 60 < before <= start
+                            and start - 60 < after <= start + 5)
+                    )):
                 return "correct"
         return "split"
 
@@ -226,7 +237,7 @@ class Meter:
                 self.trace(now, "job_invalidated", reason=reason)
             job["valid"] = False
 
-    def meter(self, value, now, rate):
+    def meter(self, value, now, rate, *, gap_reason="meter_gap"):
         self.advance(now)
         previous = self.data["baseline"]
         previous_time = self.energy_clock
@@ -257,7 +268,7 @@ class Meter:
         delta = value - previous
         category = "unknown" if self.gap else self.data["category"]
         if self.gap:
-            self._invalidate(now, "meter_gap")
+            self._invalidate(now, gap_reason)
         self.gap = self.data["gap"] = False
         cost = delta * rate
         # Paired intervals only: no old energy divided by new operating time.

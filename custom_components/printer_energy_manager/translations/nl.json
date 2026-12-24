@@ -48,10 +48,12 @@
         "data": {
           "name_entity": "Printnaam (optioneel)",
           "remaining_entity": "Resttijdsensor (optioneel, s/min/h/d)",
-          "job_id_entity": "Printherkenning na herstart (optioneel, aanbevolen)"
+          "job_id_entity": "Printherkenning na herstart (optioneel, aanbevolen)",
+          "image_entity": "Omslagafbeelding van de print (optioneel)"
         },
         "data_description": {
-          "job_id_entity": "Om een lopende print na een herstart van Home Assistant te herkennen, kies bij Bambu Lab indien geschikt de starttijdsensor van deze printer. Gebruik bij andere printers een unieke ID per print die tijdens de print en na herstarts gelijk blijft. Laat leeg als er geen geschikte sensor is."
+          "job_id_entity": "Om een lopende print na een herstart van Home Assistant te herkennen, kies bij Bambu Lab indien geschikt de starttijdsensor van deze printer. Gebruik bij andere printers een unieke ID per print die tijdens de print en na herstarts gelijk blijft. Laat leeg als er geen geschikte sensor is.",
+          "image_entity": "Selecteer een afbeeldingsentiteit voor het printvoorbeeld. Alleen zichtbaar tijdens de actieve print als de afbeelding voor deze taak is bijgewerkt. Geen afbeelding in de geschiedenis."
         }
       },
       "notifications": {
@@ -99,11 +101,13 @@
           "remaining_entity": "Resttijdsensor (optioneel, s/min/h/d)",
           "job_id_entity": "Printherkenning na herstart (optioneel, aanbevolen)",
           "notify_target": "Meldingsbestemming",
-          "notify_dashboard_path": "Dashboardpad (optioneel)"
+          "notify_dashboard_path": "Dashboardpad (optioneel)",
+          "image_entity": "Omslagafbeelding van de print (optioneel)"
         },
         "data_description": {
           "switch_entity": "Selecteer het stopcontact van de printer. Alleen uitlezen, nooit schakelen.",
-          "job_id_entity": "Om een lopende print na een herstart van Home Assistant te herkennen, kies bij Bambu Lab indien geschikt de starttijdsensor van deze printer. Gebruik bij andere printers een unieke ID per print die tijdens de print en na herstarts gelijk blijft. Laat leeg als er geen geschikte sensor is."
+          "job_id_entity": "Om een lopende print na een herstart van Home Assistant te herkennen, kies bij Bambu Lab indien geschikt de starttijdsensor van deze printer. Gebruik bij andere printers een unieke ID per print die tijdens de print en na herstarts gelijk blijft. Laat leeg als er geen geschikte sensor is.",
+          "image_entity": "Selecteer een afbeeldingsentiteit voor het printvoorbeeld. Alleen zichtbaar tijdens de actieve print als de afbeelding voor deze taak is bijgewerkt. Geen afbeelding in de geschiedenis."
         }
       },
       "mapping": {

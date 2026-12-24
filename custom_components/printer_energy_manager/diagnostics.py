@@ -29,7 +29,7 @@ def diagnostic_data(tracker):
     snap = tracker.snapshot
     job = snap.get("job")
     return {
-        "integration_version": "1.0.0-rc.2", "schema": snap["schema"], "category": snap["category"],
+        "integration_version": "1.0.0-rc.3", "schema": snap["schema"], "category": snap["category"],
         "meter_available": snap["meter_available"], "pending_restore": tracker.pending,
         "job_active": job is not None, "job_valid": job.get("valid") if job else None,
         "job_restored": bool(job and job.get("restored")),
@@ -40,6 +40,8 @@ def diagnostic_data(tracker):
         "interrupted_jobs": snap["lifetime"]["interrupted_jobs"],
         "has_job_id": bool(tracker.config.get("job_id_entity")),
         "has_notification": bool(tracker.config.get("notify_action") or tracker.config.get("notify_entity")),
+        "has_print_image": bool(tracker.config.get("image_entity")),
+        "status_gap_pending": bool(snap.get("status_gap_pending")),
         "has_power": bool(tracker.config.get("power_entity")),
         "has_power_switch": bool(tracker.config.get("switch_entity")),
         "power_switch_state": tracker.read_switch() if hasattr(tracker, "read_switch") else "not_configured",

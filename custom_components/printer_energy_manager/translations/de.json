@@ -48,10 +48,12 @@
         "data": {
           "name_entity": "Druckname (optional)",
           "remaining_entity": "Restzeitsensor (optional, s/min/h/d)",
-          "job_id_entity": "Druckerkennung nach Neustart (optional, empfohlen)"
+          "job_id_entity": "Druckerkennung nach Neustart (optional, empfohlen)",
+          "image_entity": "Druck-Titelbild (optional)"
         },
         "data_description": {
-          "job_id_entity": "Damit ein laufender Druck nach einem HA-Neustart wiedererkannt werden kann: Wähle bei Bambu Lab möglichst den Sensor „Startzeit“ dieses Druckers. Bei anderen Druckern nutze eine pro Druck eindeutige ID, die während des Drucks und über Neustarts stabil bleibt. Ohne geeigneten Sensor leer lassen."
+          "job_id_entity": "Damit ein laufender Druck nach einem HA-Neustart wiedererkannt werden kann: Wähle bei Bambu Lab möglichst den Sensor „Startzeit“ dieses Druckers. Bei anderen Druckern nutze eine pro Druck eindeutige ID, die während des Drucks und über Neustarts stabil bleibt. Ohne geeigneten Sensor leer lassen.",
+          "image_entity": "Wähle die Bildentität für die Vorschau des aktuellen Drucks (bei Bambu Lab: Titelbild). Wird nur beim aktiven Druck angezeigt, wenn das Bild für diesen Auftrag aktualisiert wurde. Keine Speicherung in der Druckhistorie."
         }
       },
       "notifications": {
@@ -99,11 +101,13 @@
           "remaining_entity": "Restzeitsensor (optional, s/min/h/d)",
           "job_id_entity": "Druckerkennung nach Neustart (optional, empfohlen)",
           "notify_target": "Benachrichtigungsziel",
-          "notify_dashboard_path": "Optional: Dashboard-Pfad (für App-Ziele mit Dashboard-Link)"
+          "notify_dashboard_path": "Optional: Dashboard-Pfad (für App-Ziele mit Dashboard-Link)",
+          "image_entity": "Druck-Titelbild (optional)"
         },
         "data_description": {
           "switch_entity": "Wähle die Steckdose des Druckers. Sie wird nur ausgelesen, niemals geschaltet.",
-          "job_id_entity": "Damit ein laufender Druck nach einem HA-Neustart wiedererkannt werden kann: Wähle bei Bambu Lab möglichst den Sensor „Startzeit“ dieses Druckers. Bei anderen Druckern nutze eine pro Druck eindeutige ID, die während des Drucks und über Neustarts stabil bleibt. Ohne geeigneten Sensor leer lassen."
+          "job_id_entity": "Damit ein laufender Druck nach einem HA-Neustart wiedererkannt werden kann: Wähle bei Bambu Lab möglichst den Sensor „Startzeit“ dieses Druckers. Bei anderen Druckern nutze eine pro Druck eindeutige ID, die während des Drucks und über Neustarts stabil bleibt. Ohne geeigneten Sensor leer lassen.",
+          "image_entity": "Wähle die Bildentität für die Vorschau des aktuellen Drucks (bei Bambu Lab: Titelbild). Wird nur beim aktiven Druck angezeigt, wenn das Bild für diesen Auftrag aktualisiert wurde. Keine Speicherung in der Druckhistorie."
         }
       },
       "mapping": {

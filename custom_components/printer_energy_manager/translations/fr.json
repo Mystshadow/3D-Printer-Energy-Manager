@@ -48,10 +48,12 @@
         "data": {
           "name_entity": "Nom de l’impression (facultatif)",
           "remaining_entity": "Capteur de temps restant (facultatif, s/min/h/d)",
-          "job_id_entity": "Reconnaissance de l’impression après redémarrage (facultatif, recommandé)"
+          "job_id_entity": "Reconnaissance de l’impression après redémarrage (facultatif, recommandé)",
+          "image_entity": "Image d’aperçu de l’impression (facultatif)"
         },
         "data_description": {
-          "job_id_entity": "Pour reconnaître une impression en cours après un redémarrage de Home Assistant, choisissez si possible le capteur d’heure de début de cette imprimante Bambu Lab. Pour les autres imprimantes, utilisez un identifiant unique par impression, stable pendant l’impression et après redémarrage. Laissez vide si aucun capteur ne convient."
+          "job_id_entity": "Pour reconnaître une impression en cours après un redémarrage de Home Assistant, choisissez si possible le capteur d’heure de début de cette imprimante Bambu Lab. Pour les autres imprimantes, utilisez un identifiant unique par impression, stable pendant l’impression et après redémarrage. Laissez vide si aucun capteur ne convient.",
+          "image_entity": "Sélectionnez une entité image pour l’aperçu de l’impression. Affichée uniquement pendant l’impression active si l’image a été actualisée pour cette tâche. Aucune image conservée dans l’historique."
         }
       },
       "notifications": {
@@ -99,11 +101,13 @@
           "remaining_entity": "Capteur de temps restant (facultatif, s/min/h/d)",
           "job_id_entity": "Reconnaissance de l’impression après redémarrage (facultatif, recommandé)",
           "notify_target": "Destination de notification",
-          "notify_dashboard_path": "Chemin du tableau de bord (facultatif)"
+          "notify_dashboard_path": "Chemin du tableau de bord (facultatif)",
+          "image_entity": "Image d’aperçu de l’impression (facultatif)"
         },
         "data_description": {
           "switch_entity": "Sélectionnez la prise de l’imprimante. Lecture seule, aucune commande.",
-          "job_id_entity": "Pour reconnaître une impression en cours après un redémarrage de Home Assistant, choisissez si possible le capteur d’heure de début de cette imprimante Bambu Lab. Pour les autres imprimantes, utilisez un identifiant unique par impression, stable pendant l’impression et après redémarrage. Laissez vide si aucun capteur ne convient."
+          "job_id_entity": "Pour reconnaître une impression en cours après un redémarrage de Home Assistant, choisissez si possible le capteur d’heure de début de cette imprimante Bambu Lab. Pour les autres imprimantes, utilisez un identifiant unique par impression, stable pendant l’impression et après redémarrage. Laissez vide si aucun capteur ne convient.",
+          "image_entity": "Sélectionnez une entité image pour l’aperçu de l’impression. Affichée uniquement pendant l’impression active si l’image a été actualisée pour cette tâche. Aucune image conservée dans l’historique."
         }
       },
       "mapping": {

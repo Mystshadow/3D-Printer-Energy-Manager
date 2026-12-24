@@ -1,18 +1,18 @@
-# 3D Printer Energy Manager – 1.0.0 RC2 – Vorabversion
+# 3D Printer Energy Manager – 1.0.0 RC3 – Vorabversion
 
 Lokale Home-Assistant-Integration zur Stromverbrauchsüberwachung von 3D-Druckern. Sie liest bereits in Home Assistant vorhandene Sensoren; sie bindet keine Drucker oder Strommessgeräte selbst an und steuert weder Drucker noch Steckdosen. Keine externe Bibliothek oder zusätzliche Dashboard-Karte erforderlich.
 
-**Release Candidate 2 – öffentliche Vorabversion zum Testen:** Basierend auf RC1. Die Erkennung eines vorläufigen Startzeitwertes während der Druckvorbereitung wurde überarbeitet; echte späte ID-Wechsel, Offline-Zustände und Messlücken bleiben konservativ behandelt. Die bisherigen Statistiken und Historien sind kompatibel, werden aber nicht rückwirkend korrigiert. Erste RC2-Praxistests am X1C waren erfolgreich; weitere Tests am H2C und auf einem unabhängigen HA-System laufen.
+**Release Candidate 3 – Vorabversion zum Testen:** Korrigiert minutenweise gerundete Bambu-Startzeitwerte und erkennt unter strengen Bedingungen kurze Statusunterbrechungen während eines laufenden Drucks. Optionales Druck-Titelbild mit vergrößerbarer Vorschau. Die bisherigen Statistiken und Historien sind kompatibel, werden aber nicht rückwirkend korrigiert. Lokale Tests inklusive Nachspielen der gemeldeten Sensorereignisse bestanden; der echte HA-Praxistest und die GitHub-Validierungen der RC3 stehen noch aus.
 
 ## Voraussetzungen
 - Home Assistant mit einem eingerichteten Druckstatussensor, der zwischen Druck, Leerlauf, erfolgreichem Abschluss und Fehler unterscheidet. Ohne eindeutige Zustände ist keine zuverlässige Statistik pro Druck möglich.
 - Ein fortlaufender Energiezähler pro Drucker mit Einheit Wh, kWh oder MWh und `state_class: total` oder `total_increasing`. Ein momentaner Watt-Wert reicht nicht aus.
-- Optional: Leistungssensor in W, kW, mW oder MW, eigene schaltbare Steckdose (`switch.*`), Sensor für Druckname, Restzeit (s/min/h/d), eindeutige Auftrags-ID.
+- Optional: Leistungssensor in W, kW, mW oder MW, eigene schaltbare Steckdose (`switch.*`), Sensor für Druckname, Restzeit (s/min/h/d), eindeutige Auftrags-ID, Bildentität für das Druck-Titelbild (`image.*`).
 - **Drucker und Strommessgerät vor der Einrichtung einschalten** und warten, bis ihre Sensoren Daten liefern. Der Drucker muss nicht drucken.
 
 ## Installation über HACS / Marketplace
 
-Das Repository https://github.com/Mystshadow/3D-Printer-Energy-Manager als benutzerdefinierte Integration in Home Assistant Marketplace bzw. HACS hinzufügen. Vorabversionen aktivieren und 1.0.0-rc.2 auswählen. Vor dem Update Druckaufträge beenden und Backup anlegen. Home Assistant neu starten und Browser/App neu laden. Bestehende Integrationseinträge nicht entfernen und keine Storage-Dateien löschen.
+Das Repository https://github.com/Mystshadow/3D-Printer-Energy-Manager als benutzerdefinierte Integration in Home Assistant Marketplace bzw. HACS hinzufügen. Vorabversionen aktivieren und 1.0.0-rc.3 nach Veröffentlichung auswählen. Vor dem Update Druckaufträge beenden und Backup anlegen. Home Assistant neu starten und Browser/App neu laden. Bestehende Integrationseinträge nicht entfernen und keine Storage-Dateien löschen.
 
 ## Manuelle Installation
 1. Backup von Home Assistant anlegen.
@@ -25,7 +25,7 @@ Das Repository https://github.com/Mystshadow/3D-Printer-Energy-Manager als benut
 |---|---|
 | Drucker | Name, Druckstatussensor, Statusprofil; optional Stromschalter |
 | Strommessung | Kumulativer Energiezähler, Preis in HA-Währung; optional Leistungssensor, Nachkommastellen |
-| Druckinformationen | Optional Druckname, Restzeit und eindeutige Auftrags-ID |
+| Druckinformationen | Optional Druckname, Restzeit, eindeutige Auftrags-ID und Druck-Titelbild |
 | Benachrichtigungen | Optional Ziel sowie interner Dashboard-Pfad |
 | Bestätigung | Auswahl kontrollieren; Sensoren werden erneut geprüft |
 
@@ -50,6 +50,16 @@ Wird ein **Stromschalter** ausgewählt, gilt dessen explizites „off“ als aus
 
 Die optionale Druckerkennung nach Neustart muss pro Druck eindeutig und während des Drucks einschließlich Neustarts stabil sein. Bei Bambu Lab kann ein Startzeit-Sensor geeignet sein. Bei einer neuen Einrichtung wird ein eindeutig identifizierter aktiver Startzeit-Sensor desselben Bambu-Geräts als optionaler Vorschlag ausgewählt. Bei bestehenden Installationen wird die Sensorwahl nicht geändert. Der Druckname alleine ist keine eindeutige ID (dieselbe Datei kann mehrfach gedruckt werden).
 
+### Kurze Statusunterbrechungen (RC3)
+
+Bei einem zuvor gültigen, laufenden Druck kann eine Statusunterbrechung von maximal 120 Sekunden überbrückt werden, sofern der konfigurierte Stromschalter eingeschaltet bleibt, die stabile Auftrags-ID unverändert verfügbar ist, der kumulative Zähler verfügbar und monoton bleibt und derselbe Auftrag wieder als laufend gemeldet wird. Ein beobachteter Wechsel des bekannten Drucknamens, ein Abschluss/Abbruch, eine unklare ID, ein Zählerreset, ein nicht verfügbarer Zähler, Zeitüberschreitung oder ein Neustart während der Prüfung verhindern die Überbrückung. Während der Prüfung bleiben die veröffentlichten Energiesummen und Zeitstatistiken beim letzten bestätigten Stand; anschließend werden die erfassten Werte einmalig zugeordnet. Dies ist eine begrenzte Kontinuitätsannahme, kein lückenloser Nachweis des Druckerzustands. Ohne verwertbare ID und konfigurierten eingeschalteten Schalter bleibt die bisherige konservative Behandlung erhalten.
+
+### Druck-Titelbild (optional)
+
+In den Optionen des jeweiligen Druckereintrags das Feld **Druck-Titelbild (optional)** auswählen. Bei Bambu Lab ist das die Entität „Titelbild“ bzw. „Cover Image“ (`image.*`). Bei einer Neueinrichtung kann eine eindeutig erkannte Bildentität desselben Bambu-Geräts vorgeschlagen werden; bestehende Einträge erhalten keine automatische Änderung. Die Auswahl kann jederzeit im Leerlauf entfernt werden.
+
+Die Karte zeigt eine kleine Vorschau (64 × 64 px) beim aktiven Druck. Antippen öffnet die große Ansicht. Das Bild und ein eventuell geöffnetes Bild-Popup verschwinden bei Ende, Abbruch, unbekanntem Status oder Wechsel des Drucks. Ein Bild wird nur gezeigt, wenn die Bildentität für den aktuellen Auftrag aktualisiert wurde; alte Bilder werden nicht übernommen. Die Bilddaten werden nicht in der Druckhistorie gespeichert oder als Benachrichtigung verschickt. Ist die Bildentität nicht verfügbar, bleibt die Karte ohne Vorschau nutzbar.
+
 ### Dashboard
 Die Integration liefert die lokale JavaScript-Datei selbst aus. In der üblichen, über die Oberfläche verwalteten Ressourcen-Konfiguration wird die Ressource bei Einrichtung oder Neustart automatisch hinzugefügt bzw. auf die aktuelle Version geändert. Bestehende eigene Ressourcen werden in-place aktualisiert; doppelte lokale Einträge derselben Datei werden zusammengeführt. Andere Ressourcen bleiben unangetastet.
 
@@ -58,7 +68,7 @@ Browser oder HA-App danach vollständig neu laden. Dashboard bearbeiten → Kart
 **Manueller Ersatzweg**, falls die automatische Registrierung nicht gelingt oder Ressourcen über YAML verwaltet werden:
 - Im HA-Profil „Erweiterter Modus“ einschalten.
 - Einstellungen → Dashboards → Menü → Ressourcen.
-- Ressource (bestehenden Eintrag aktualisieren, nicht doppelt hinzufügen): `/printer_energy_manager/card.js?v=1.0.0-rc.2`, Typ JavaScript-Modul.
+- Ressource (bestehenden Eintrag aktualisieren, nicht doppelt hinzufügen): `/printer_energy_manager/card.js?v=1.0.0-rc.3`, Typ JavaScript-Modul.
 - Bei YAML-Ressourcen die URL mit `type: module` in der vorhandenen Ressourcenliste aktualisieren und Ressourcen neu laden. Die Integration schreibt keine YAML-Datei um.
 - Browser/App neu laden.
 
@@ -91,16 +101,16 @@ Im Dropdown ein Ziel wählen. Bei einem App-Ziel mit Dashboard-Link kann ein int
 ### Diagnose
 Einstellungen → Geräte & Dienste → Integration → Drei-Punkte-Menü des jeweiligen Druckereintrags → **Diagnosedaten herunterladen**. Die JSON-Datei beinhaltet Bilanzprüfungen, Statusprofil, Schalterstatus, Ressourcenstatus, Messzeiten und bis zu 250 relevante Ereignisse. Eigene Diagnosedaten enthalten keine Quellen-Entitäts-IDs, Drucknamen, Zieladressen oder Dashboard-Pfade. Die HA-Systeminformationen und den Dateinamen vor dem Teilen prüfen. Null in einer Bilanz bedeutet rechnerische Übereinstimmung, nicht zwingend richtige Zuordnung zum realen Zustand.
 
-## Update von RC1 auf RC2 (ohne Datenverlust vorgesehen)
+## Update von RC2 auf RC3 (ohne Datenverlust vorgesehen)
 1. Drucke abschließen lassen, HA-Backup erstellen.
 2. Neue Dateien über die alte Installation kopieren, alle Unterordner hinzufügen. Integration nicht entfernen und keine Storage-Dateien löschen.
 3. HA neu starten und Browser/App neu laden.
-4. In den Optionen pro Drucker den passenden Stromschalter auswählen. Vorhandene individuelle Statuslisten bleiben erhalten; voreingestellte Gruppen können bewusst gewechselt werden.
+4. Vorhandene Konfiguration nicht ändern, sofern sie bereits passt. Bei Bedarf pro Drucker den passenden Stromschalter, die stabile Startzeit-ID und optional das Druck-Titelbild auswählen. Änderungen möglichst im Leerlauf vornehmen.
 5. Dashboard-Ressourcen prüfen. Falls die automatische Registrierung nicht funktioniert, den manuellen Ersatzweg verwenden.
 
 Es werden keine alten Messungen, Betriebszeiten oder Historieneinträge rückwirkend korrigiert. Das Löschen eines Integrationseintrags entfernt dessen Messstand. Vor einer bewusst geplanten Neueinrichtung sichern. Bestehende Automationen und andere Integrationen bleiben unberührt.
 
-## Abnahmetest für RC2
+## Abnahmetest für RC3
 
 - Vor dem Update: Diagnose je Drucker und ggf. CSV sichern, Gesamtwerte und Historie notieren. Vollständiges Backup erstellen.
 - Nach dem Update: bestehende Einträge, Summen, Historie, Dashboard und Benachrichtigungsziele kontrollieren.
@@ -108,7 +118,9 @@ Es werden keine alten Messungen, Betriebszeiten oder Historieneinträge rückwir
 - Einen Druck vollständig abschließen, Verbrauch, Kosten, Dauer, Historie und Benachrichtigung samt Dashboard-Link kontrollieren.
 - Wiederholungsdruck mit gleichem Dateinamen und längerer Vorbereitung testen; anschließend Abbruch und Druck über Mitternacht.
 - Optional nach erfolgreichen normalen Drucken: HA-Neustart während des Drucks testen. Nur bei eindeutig wiedererkanntem Auftrag und zuverlässigem Zähler darf eine vollständige Messung entstehen.
-- Bei Offline- oder Zählerlücken weiterhin keine ungesicherte Vollmessung erwarten. Diagnose je Drucker und Screenshot sichern, insbesondere bei neuen Warnungen.
+- Kurze natürliche Offline-Phasen beobachten (nicht absichtlich den Strom abschalten). Diagnose auf `status_gap_started` und `status_gap_resolved` prüfen. Bei echter Messlücke, längerer Unterbrechung, Schalter-Aus oder Identitätswechsel keine ungesicherte Vollmessung erwarten.
+- Optionales Titelbild im Leerlauf konfigurieren. Vorschau während des Drucks und großes Popup auf PC und Mobilgerät prüfen; kein altes Bild bei Wechsel, kein Bild nach Abschluss/Abbruch und keine Vorschau ohne Auswahl.
+- Diagnose je Drucker und Screenshot sichern, insbesondere bei neuen Warnungen.
 - Auf einem unabhängigen HA-System dieselben Schritte prüfen. Keine bestehenden Integrationseinträge entfernen.
 
 ## Tests und Referenzen

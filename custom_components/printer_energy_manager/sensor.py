@@ -77,7 +77,7 @@ class PrinterSensor(SensorEntity):
     _attr_should_poll = False
     _attr_has_entity_name = True
     # Keep large arrays out of recorder; the integration stores its own history.
-    _unrecorded_attributes = frozenset({"history", "daily", "monthly", "power_hours", "periods", "lifetime", "job", "last", "other_history", "last_outcome"})
+    _unrecorded_attributes = frozenset({"history", "daily", "monthly", "power_hours", "periods", "lifetime", "job", "last", "other_history", "last_outcome", "image_entity"})
 
     def __init__(self, tracker, spec):
         self.tracker = tracker
@@ -121,6 +121,7 @@ class PrinterSensor(SensorEntity):
         if self.key == "summary":
             return {**self.tracker.snapshot, "printer_name": self.tracker.entry.title,
                     "pem_summary": True, "currency": self.currency,
+                    "image_entity": self.tracker.config.get("image_entity") or None,
                     "price": self.tracker.rate, "source_meter": self.tracker.read_energy(),
                     "precision": int(self.tracker.config["precision"]),
                     "status_kind": self.tracker.read_status()[2] or self.tracker.snapshot["category"]}

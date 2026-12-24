@@ -85,3 +85,59 @@ assert.ok(!cleanDetails.includes("<h3>H2C"));
 assert.ok(c.contents("details",[times,{...times,printer_name:"X1C",id:"sensor.other"}]).includes("<h3>X1C</h3>"));
 assert.ok(!c.contents("compare",[times]).includes("0.1."));
 console.log("v0.1.7: energy-share label, no legacy version notices, single/multi-printer detail headers.");
+// RC3: optional title image only for the current active print.
+c._hass.language="de";
+const cover="image.cover", stamp="2026-01-03T10:00:15+00:00";
+const coverJob={...updated, image_entity:cover,job:{...updated.job,start:"2026-01-03T10:00:00+00:00"}};
+const coverState={state:stamp,attributes:{entity_picture:"/api/image_proxy/image.cover?token=demo"}};
+c._hass.states[cover]=coverState;
+assert.ok(c.currentPrint(coverJob).includes('class="print-preview"'));
+assert.ok(c.currentPrint(coverJob).includes("Druckvorschau vergrößern"));
+// HA can assign a non-function property named "preview" after initial render.
+// This must never shadow the integration's private preview renderer.
+for (const hostPreview of [false,true,undefined]) {
+ c.preview=hostPreview;
+ assert.ok(c.currentPrint(coverJob).includes('class="print-preview"'));
+ assert.ok(c.contents("overview",[coverJob]).includes("Druckvorschau vergrößern"));
+}
+delete c.preview;
+console.log("RC3: host preview property cannot shadow the card renderer.");
+
+assert.ok(c.currentPrint({...coverJob,job:{...coverJob.job,valid:false}}).includes('class="print-preview"'));
+for(const category of ["standby","off","unknown"]){
+ assert.ok(!c.currentPrint({...coverJob,category}).includes('class="print-preview"'),category);
+}
+assert.ok(!c.currentPrint({...coverJob,job:null}).includes('class="print-preview"'));
+assert.ok(!c.currentPrint({...coverJob,image_entity:""}).includes('class="print-preview"'));
+assert.ok(!c.contents("history",[coverJob]).includes('class="print-preview"'));
+for(const state of ["unavailable","unknown","2026-01-03T09:59:59+00:00"]){
+ c._hass.states[cover]={...coverState,state};
+ assert.equal(c.imageUrl(coverJob),"",state);
+}
+for(const entity_picture of ["https://evil.example/x","//evil.example/x","javascript:alert(1)","/api/image_proxy/image.other?token=demo","/api/image_proxy/../other","/api/image_proxy/image.cover#hash"]){
+ c._hass.states[cover]={...coverState,attributes:{entity_picture}};
+ assert.equal(c.imageUrl(coverJob),"",entity_picture);
+}
+c._hass.states[cover]=coverState;
+assert.ok(c.imageUrl(coverJob).includes("pem_ts="));
+assert.ok(c.currentPrint({...coverJob,category:"unknown",status_gap_pending:true}).includes("derselbe Druck wird überprüft"));
+assert.ok(!c.currentPrint({...coverJob,category:"unknown",status_gap_pending:true}).includes("Messung unvollständig"));
+const fakeBody={innerHTML:""},fakeTitle={textContent:""},fakeDialog={
+ open:false,querySelector:s=>s===".dialog-body"?fakeBody:fakeTitle,
+ showModal(){this.open=true},close(){this.open=false}
+};
+c.shadowRoot.querySelector=s=>s==="dialog"?fakeDialog:null;
+c.items=()=>[coverJob];
+c.open("image",coverJob.id);
+assert.ok(fakeDialog.open);
+assert.ok(fakeBody.innerHTML.includes('class="full-preview"'));
+c.items=()=>[{...coverJob,category:"standby",job:null}];
+c.refreshDialog();
+assert.equal(fakeDialog.open,false);
+assert.equal(fakeBody.innerHTML,"");
+c.items=()=>[coverJob];
+c.open("image",coverJob.id);
+c.items=()=>[{...coverJob,job:{...coverJob.job,start:"2026-01-03T10:00:10+00:00"}}];
+c.refreshDialog();
+assert.equal(fakeDialog.open,false);
+console.log("RC3: current preview, stale/unavailable/unsafe images, modal lifecycle and pending connection checked.");

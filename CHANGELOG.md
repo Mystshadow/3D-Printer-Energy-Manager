@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## 1.0.0-rc.3 – Release Candidate
+- Interner Frontend-Hotfix: private Vorschau-Funktion verhindert Namenskollision mit einer von außen gesetzten `preview`-Eigenschaft. Der gemeldete JavaScript-Fehler wurde im Regressionstest reproduziert und behoben. Messlogik unverändert.
+- Korrigiert Bambu-Startzeitwerte, die zunächst auf die Minute gerundet und nach der beobachteten Vorbereitung auf Sekundenpräzision korrigiert werden, auch wenn beide Werte kurz vor dem von HA beobachteten Start liegen. Späte echte Wechsel bleiben getrennt.
+- Statusunterbrechungen bis 120 Sekunden können unter strengen Bedingungen einem zuvor gültigen laufenden Druck zugeordnet werden (stabile ID, eingeschalteter konfigurierter Schalter, verfügbarer monotoner Energiezähler, erneut laufender Status). Unbestätigte Fälle bleiben unvollständig; keine Energie wird hinzugeschätzt. Energien und Zeiten werden bis zur Entscheidung nicht als vorläufige Kategorien veröffentlicht. Neustart während der Prüfung führt zur konservativen Behandlung.
+- Diagnose um Beginn, Ergebnis und Ablehnungsgrund der Statusüberbrückung erweitert; echte ID-Wechsel werden als solche protokolliert.
+- Optionales Druck-Titelbild pro Drucker mit lokaler Vorschau und anklickbarem Popup. Nur aktive Aufträge mit aktuellem Bild; keine Bildhistorie oder Bildbenachrichtigung. Sieben Sprachen aktualisiert.
+- Storage-Schema, Domain und Sensor-IDs bleiben unverändert. Alte unvollständige Messungen werden nicht nachträglich korrigiert.
+- Neue Regressionstests mit anonymisierten Sequenzen; privater Replay der aufgezeichneten Ereignisse ergibt einen vollständigen Druck mit 0,91 kWh und 0,3185 EUR ohne doppelten Eintrag. Keine privaten CSVs oder Diagnose-Dateien Teil des Pakets. Live-HA- und GitHub-Tests der RC3 stehen aus.
+
 ## 1.0.0-rc.2 – Release Candidate
 - Vorläufige Startzeit-IDs bei beobachteter Druckvorbereitung und erster Running-Phase korrigieren, einschließlich der dokumentierten Verzögerungen von 18,9, 47,2 und 68,7 Sekunden. Späte echte Wechsel, Pausen, unbestätigte Wiederaufnahme und Messlücken bleiben konservativ.
 - Besserer Hilfetext zur Wiedererkennung nach Neustart; eindeutigen Startzeit-Sensor desselben Bambu-Geräts bei Neueinrichtung vorschlagen. Keine automatische Änderung vorhandener Einstellungen.
