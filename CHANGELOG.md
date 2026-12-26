@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.0.0-rc.4 – 25.12.2026
+- Frische Startzeit derselben Minute nach kurz zuvor beobachtetem Leerlauf zulassen. Alte Kennungen und unklare Wiederholungen bleiben ausgeschlossen.
+- Lokale Prüfung alle 30 Sekunden während des Drucks sowie Abschlussvergleich für gebundene IDs. Diagnoseereignisse bind_fresh_minute (Entscheidung) und identity_final.
+- Keine zusätzlichen Sensoren erforderlich. Dashboard und Speicherformat unverändert. Keine rückwirkenden Änderungen.
+- Automatisierte Tests und Nachspielen von Sensorverläufen mit HA-Mocks. Live-Test und GitHub-Prüfungen stehen aus.
+
 ## 1.0.0-rc.3 – Release Candidate
 - Interner Frontend-Hotfix: private Vorschau-Funktion verhindert Namenskollision mit einer von außen gesetzten `preview`-Eigenschaft. Der gemeldete JavaScript-Fehler wurde im Regressionstest reproduziert und behoben. Messlogik unverändert.
 - Korrigiert Bambu-Startzeitwerte, die zunächst auf die Minute gerundet und nach der beobachteten Vorbereitung auf Sekundenpräzision korrigiert werden, auch wenn beide Werte kurz vor dem von HA beobachteten Start liegen. Späte echte Wechsel bleiben getrennt.

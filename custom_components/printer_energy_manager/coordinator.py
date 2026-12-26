@@ -61,7 +61,12 @@ class Tracker:
         entity = self.config.get("job_id_entity")
         state = self.hass.states.get(entity) if entity else None
         value = state.state.strip() if state else ""
+        self._identity_changed_at = getattr(state, "last_changed", None)
         return entity + ":" + value if value and value.lower() not in {"unknown", "unavailable", "none"} else None
+
+    def _check_minute(self, identity, now):
+        if identity:
+            self.meter.bind_fresh_minute(identity, getattr(self, "_identity_changed_at", None), now)
 
     def try_resume(self, now):
         energy = self.read_energy()
@@ -94,7 +99,7 @@ class Tracker:
         entities += [self.config[k] for k in ("power_entity", "name_entity", "remaining_entity", "job_id_entity", "switch_entity") if self.config.get(k)]
         self.unsubs = [
             async_track_state_change_event(self.hass, list(set(entities)), self.changed),
-            async_track_time_change(self.hass, self.tick, minute=list(range(0, 60, 5)), second=0),
+            async_track_time_change(self.hass, self.tick, second=[0, 30]),
         ]
         self.persist()
 
@@ -109,6 +114,7 @@ class Tracker:
             return
         if recover:
             self.meter = gap["candidate"]
+            self.meter.data["job"]["bridged"] = True
         timer = getattr(self, "_gap_timer", None)
         if timer is not None:
             timer.cancel()
@@ -219,6 +225,8 @@ class Tracker:
         if e == self.config.get("job_id_entity"):
             self.meter.trace(now, "identity_signal", present=bool(identity), category=category,
                              matches_active=bool(job and identity and job.get("job_id") == identity))
+        if category == "print":
+            self._check_minute(identity, now)
         if category == "print" and self.meter.identity_action(identity, now, raw) == "split":
             self.meter.gap = self.meter.data["gap"] = True
             self.meter.meter(self.read_energy(), now, self.rate, gap_reason="identity_changed")
@@ -232,6 +240,8 @@ class Tracker:
             self.meter.meter(self.read_energy(), now, self.rate, gap_reason="identity_changed" if split else "meter_gap")
             old_last = self.meter.data["last"]
             self.meter.status(raw, category, terminal, now, identity)
+            if category == "print":
+                self._check_minute(identity, now)
             if self.meter.data["last"] is not old_last and self.meter.data["last"] is not None:
                 if self.config.get("notify_action") or self.config.get("notify_entity"):
                     self.hass.async_create_task(self.notify(dict(self.meter.data["last"])))
@@ -256,8 +266,19 @@ class Tracker:
         if getattr(self, "_status_gap", None):
             raw, category, _ = self.read_status()
             self._process_status_gap(now, raw, category, self.read_identity(), None)
+        elif self.meter.data["job"] and self.meter.data["category"] == "print":
+            raw, category, _ = self.read_status()
+            if category == "print":
+                identity = self.read_identity()
+                self._check_minute(identity, now)
+                if self.meter.identity_action(identity, now, raw) == "split":
+                    self.meter.gap = self.meter.data["gap"] = True
+                    self.meter.meter(self.read_energy(), now, self.rate, gap_reason="identity_changed")
+                self.meter.identity(identity, now, raw)
+        elif now.minute % 5 or now.second:
+            return
         self.meter.advance(now)
-        if now.minute == 0:
+        if now.minute == 0 and now.second == 0:
             self.meter.record_power(self.read_power(), now)
         self.persist()
         self.publish(now)

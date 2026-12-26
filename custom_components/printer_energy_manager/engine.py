@@ -145,6 +145,26 @@ class Meter:
         boundary = job.get("previous_terminal")
         return stamp is not None and boundary is not None and stamp < datetime.fromisoformat(boundary).timestamp() - 2
 
+    def bind_fresh_minute(self, identity, changed, now):
+        """Accept a new minute stamp even if idle was reported in that minute."""
+        job = self.data["job"]
+        if (not job or not job.get("explicit_start") or not job["valid"]
+                or job.get("restored") or job.get("startup_closed") or job.get("job_id")
+                or not identity or changed is None or identity == self.data.get("last_job_id")):
+            return
+        start = datetime.fromisoformat(job["start"]).timestamp()
+        stamp = self._timestamp_identity(identity)
+        if (stamp != int(start // 60) * 60 or not 0 <= now.timestamp() - start <= IDENTITY_GRACE
+                or not start - 2 <= changed.timestamp() <= now.timestamp()
+                or not self._stale_identity(identity, job)):
+            return
+        # A previous print in the same minute makes a rounded ID ambiguous.
+        previous = self.data.get("last_outcome")
+        if previous and datetime.fromisoformat(previous["end"]).timestamp() >= stamp:
+            return
+        job.update(job_id=identity, identity_seen=now.isoformat())
+        self.trace(now, "identity", decision="bind_fresh_minute")
+
     def identity_action(self, identity, now, raw=None):
         """Distinguish late ID initialization from a real in-flight job change."""
         job = self.data["job"]
@@ -380,6 +400,11 @@ class Meter:
             self._invalidate(now, "status_unknown")
         elif job is not None:
             seconds = now.timestamp() - datetime.fromisoformat(job["start"]).timestamp()
+            if terminal == "finish" and job.get("job_id"):
+                match = job_id == job["job_id"]
+                self.trace(now, "identity_final", matches_active=match, present=bool(job_id))
+                if not match and (job_id or job.get("bridged") or job.get("restored")):
+                    self._invalidate(now, "final_identity_unverified")
             if job_id and job.get("job_id") and job_id != job["job_id"] and not self._stale_identity(job_id, job):
                 outcome = "interrupted"
             elif terminal == "finish":
@@ -456,7 +481,7 @@ class Meter:
         job = deepcopy(self.data["job"])
         if job is not None:
             seconds = max(0, now.timestamp() - datetime.fromisoformat(job["start"]).timestamp())
-            for private in ("job_id", "identity_seen", "previous_terminal", "explicit_start", "stale_reported"):
+            for private in ("job_id", "identity_seen", "previous_terminal", "explicit_start", "stale_reported", "bridged"):
                 job.pop(private, None)
             job.update(seconds=seconds, remaining_seconds=self.remaining,
                        watts=None, cost_hour=None, predicted_kwh=None, predicted_cost=None)

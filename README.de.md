@@ -1,8 +1,8 @@
-# 3D Printer Energy Manager – 1.0.0 RC3 – Vorabversion
+# 3D Printer Energy Manager – 1.0.0 RC4 – Vorabversion
 
 Lokale Home-Assistant-Integration zur Stromverbrauchsüberwachung von 3D-Druckern. Sie liest bereits in Home Assistant vorhandene Sensoren; sie bindet keine Drucker oder Strommessgeräte selbst an und steuert weder Drucker noch Steckdosen. Keine externe Bibliothek oder zusätzliche Dashboard-Karte erforderlich.
 
-**Release Candidate 3 – Vorabversion zum Testen:** Korrigiert minutenweise gerundete Bambu-Startzeitwerte und erkennt unter strengen Bedingungen kurze Statusunterbrechungen während eines laufenden Drucks. Optionales Druck-Titelbild mit vergrößerbarer Vorschau. Die bisherigen Statistiken und Historien sind kompatibel, werden aber nicht rückwirkend korrigiert. Lokale Tests inklusive Nachspielen der gemeldeten Sensorereignisse bestanden; der echte HA-Praxistest und die GitHub-Validierungen der RC3 stehen noch aus.
+**Release Candidate 4 – Vorabversion zum Testen.** RC4 kann eine frisch gemeldete Startzeit derselben Minute einem beobachteten Druckbeginn zuordnen, auch wenn kurz zuvor Leerlauf gemeldet wurde. Die gespeicherten Werte werden während des Drucks zusätzlich alle 30 Sekunden lokal geprüft. Beim Abschluss wird eine gebundene Kennung mit dem Sensor verglichen. Nach Überbrückung oder Wiederaufnahme muss die Kennung zum Abschluss verfügbar sein und übereinstimmen. Ein bereits laufender Druck ohne beobachteten Beginn bleibt unvollständig. Bestehende Messungen werden nicht rückwirkend geändert.
 
 ## Voraussetzungen
 - Home Assistant mit einem eingerichteten Druckstatussensor, der zwischen Druck, Leerlauf, erfolgreichem Abschluss und Fehler unterscheidet. Ohne eindeutige Zustände ist keine zuverlässige Statistik pro Druck möglich.
@@ -12,7 +12,7 @@ Lokale Home-Assistant-Integration zur Stromverbrauchsüberwachung von 3D-Drucker
 
 ## Installation über HACS / Marketplace
 
-Das Repository https://github.com/Mystshadow/3D-Printer-Energy-Manager als benutzerdefinierte Integration in Home Assistant Marketplace bzw. HACS hinzufügen. Vorabversionen aktivieren und 1.0.0-rc.3 nach Veröffentlichung auswählen. Vor dem Update Druckaufträge beenden und Backup anlegen. Home Assistant neu starten und Browser/App neu laden. Bestehende Integrationseinträge nicht entfernen und keine Storage-Dateien löschen.
+Das Repository https://github.com/Mystshadow/3D-Printer-Energy-Manager als benutzerdefinierte Integration in Home Assistant Marketplace bzw. HACS hinzufügen. Vorabversionen aktivieren und 1.0.0-rc.4 nach Veröffentlichung auswählen. Vor dem Update Druckaufträge beenden und Backup anlegen. Home Assistant neu starten und Browser/App neu laden. Bestehende Integrationseinträge nicht entfernen und keine Storage-Dateien löschen.
 
 ## Manuelle Installation
 1. Backup von Home Assistant anlegen.
@@ -50,7 +50,7 @@ Wird ein **Stromschalter** ausgewählt, gilt dessen explizites „off“ als aus
 
 Die optionale Druckerkennung nach Neustart muss pro Druck eindeutig und während des Drucks einschließlich Neustarts stabil sein. Bei Bambu Lab kann ein Startzeit-Sensor geeignet sein. Bei einer neuen Einrichtung wird ein eindeutig identifizierter aktiver Startzeit-Sensor desselben Bambu-Geräts als optionaler Vorschlag ausgewählt. Bei bestehenden Installationen wird die Sensorwahl nicht geändert. Der Druckname alleine ist keine eindeutige ID (dieselbe Datei kann mehrfach gedruckt werden).
 
-### Kurze Statusunterbrechungen (RC3)
+### Kurze Statusunterbrechungen (RC4)
 
 Bei einem zuvor gültigen, laufenden Druck kann eine Statusunterbrechung von maximal 120 Sekunden überbrückt werden, sofern der konfigurierte Stromschalter eingeschaltet bleibt, die stabile Auftrags-ID unverändert verfügbar ist, der kumulative Zähler verfügbar und monoton bleibt und derselbe Auftrag wieder als laufend gemeldet wird. Ein beobachteter Wechsel des bekannten Drucknamens, ein Abschluss/Abbruch, eine unklare ID, ein Zählerreset, ein nicht verfügbarer Zähler, Zeitüberschreitung oder ein Neustart während der Prüfung verhindern die Überbrückung. Während der Prüfung bleiben die veröffentlichten Energiesummen und Zeitstatistiken beim letzten bestätigten Stand; anschließend werden die erfassten Werte einmalig zugeordnet. Dies ist eine begrenzte Kontinuitätsannahme, kein lückenloser Nachweis des Druckerzustands. Ohne verwertbare ID und konfigurierten eingeschalteten Schalter bleibt die bisherige konservative Behandlung erhalten.
 
@@ -68,7 +68,7 @@ Browser oder HA-App danach vollständig neu laden. Dashboard bearbeiten → Kart
 **Manueller Ersatzweg**, falls die automatische Registrierung nicht gelingt oder Ressourcen über YAML verwaltet werden:
 - Im HA-Profil „Erweiterter Modus“ einschalten.
 - Einstellungen → Dashboards → Menü → Ressourcen.
-- Ressource (bestehenden Eintrag aktualisieren, nicht doppelt hinzufügen): `/printer_energy_manager/card.js?v=1.0.0-rc.3`, Typ JavaScript-Modul.
+- Ressource (bestehenden Eintrag aktualisieren, nicht doppelt hinzufügen): `/printer_energy_manager/card.js?v=1.0.0-rc.4`, Typ JavaScript-Modul.
 - Bei YAML-Ressourcen die URL mit `type: module` in der vorhandenen Ressourcenliste aktualisieren und Ressourcen neu laden. Die Integration schreibt keine YAML-Datei um.
 - Browser/App neu laden.
 
@@ -101,7 +101,7 @@ Im Dropdown ein Ziel wählen. Bei einem App-Ziel mit Dashboard-Link kann ein int
 ### Diagnose
 Einstellungen → Geräte & Dienste → Integration → Drei-Punkte-Menü des jeweiligen Druckereintrags → **Diagnosedaten herunterladen**. Die JSON-Datei beinhaltet Bilanzprüfungen, Statusprofil, Schalterstatus, Ressourcenstatus, Messzeiten und bis zu 250 relevante Ereignisse. Eigene Diagnosedaten enthalten keine Quellen-Entitäts-IDs, Drucknamen, Zieladressen oder Dashboard-Pfade. Die HA-Systeminformationen und den Dateinamen vor dem Teilen prüfen. Null in einer Bilanz bedeutet rechnerische Übereinstimmung, nicht zwingend richtige Zuordnung zum realen Zustand.
 
-## Update von RC2 auf RC3 (ohne Datenverlust vorgesehen)
+## Update von RC3 auf RC4 (ohne Datenverlust vorgesehen)
 1. Drucke abschließen lassen, HA-Backup erstellen.
 2. Neue Dateien über die alte Installation kopieren, alle Unterordner hinzufügen. Integration nicht entfernen und keine Storage-Dateien löschen.
 3. HA neu starten und Browser/App neu laden.
@@ -110,7 +110,7 @@ Einstellungen → Geräte & Dienste → Integration → Drei-Punkte-Menü des je
 
 Es werden keine alten Messungen, Betriebszeiten oder Historieneinträge rückwirkend korrigiert. Das Löschen eines Integrationseintrags entfernt dessen Messstand. Vor einer bewusst geplanten Neueinrichtung sichern. Bestehende Automationen und andere Integrationen bleiben unberührt.
 
-## Abnahmetest für RC3
+## Abnahmetest für RC4
 
 - Vor dem Update: Diagnose je Drucker und ggf. CSV sichern, Gesamtwerte und Historie notieren. Vollständiges Backup erstellen.
 - Nach dem Update: bestehende Einträge, Summen, Historie, Dashboard und Benachrichtigungsziele kontrollieren.

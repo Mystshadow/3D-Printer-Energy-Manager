@@ -41,6 +41,14 @@ test_timeout_without_any_event (test_rc3.Continuity.test_timeout_without_any_eve
 test_unobserved_terminal_not_bridged (test_rc3.Continuity.test_unobserved_terminal_not_bridged) ... ok
 test_optional_image_and_removal (test_rc3.ImageFlow.test_optional_image_and_removal) ... ok
 test_same_device_image_suggestion (test_rc3.ImageFlow.test_same_device_image_suggestion) ... ok
+test_final_missing_after_gap (test_rc4.Identification.test_final_missing_after_gap) ... ok
+test_id_before_status (test_rc4.Identification.test_id_before_status) ... ok
+test_lost_start_stays_incomplete (test_rc4.Identification.test_lost_start_stays_incomplete) ... ok
+test_meter_reset_stays_incomplete (test_rc4.Identification.test_meter_reset_stays_incomplete) ... ok
+test_nine_recoveries (test_rc4.Identification.test_nine_recoveries) ... ok
+test_same_minute_previous_job (test_rc4.Identification.test_same_minute_previous_job) ... ok
+test_tick_recovers_missed_id_signal (test_rc4.Identification.test_tick_recovers_missed_id_signal) ... ok
+test_unchanged_cached_stamp (test_rc4.Identification.test_unchanged_cached_stamp) ... ok
 test_notification_precision (test_v011.Upgrade.test_notification_precision) ... ok
 test_old_storage_preserved (test_v011.Upgrade.test_old_storage_preserved) ... ok
 test_power_peak_and_pruning (test_v011.Upgrade.test_power_peak_and_pruning) ... ok
@@ -110,7 +118,7 @@ test_yaml_mode_no_write (test_v017.Resources.test_yaml_mode_no_write) ... ok
 test_all_flow_steps_and_error_keys (test_v017.Translations.test_all_flow_steps_and_error_keys) ... ok
 
 ----------------------------------------------------------------------
-Ran 110 tests in 0.129s
+Ran 118 tests in 0.408s
 
 OK
 Card markup checks passed (6 modes, escaping, missing values, totals).
@@ -119,16 +127,5 @@ v0.1.2: live forecast, invalid job, comparison, operating times, percentage, met
 v0.1.5: partial history, CSV exclusion and language fallback checks passed.
 v0.1.6: operating/observed time, comparison and translation checks passed.
 v0.1.7: energy-share label, no legacy version notices, single/multi-printer detail headers.
+RC3: host preview property cannot shadow the card renderer.
 RC3: current preview, stale/unavailable/unsafe images, modal lifecycle and pending connection checked.
-JavaScript syntax and Python compileall passed.
-
-Private replay (not included in repository):
-- 1,366 recorded events processed through actual adapter/engine with HA mocks.
-- One complete print; zero other history entries; zero meter gaps.
-- 0.91 kWh, EUR 0.3185, 39,565.620 seconds.
-- 0.92 kWh total (0.91 printing, 0.01 standby, 0 unassigned).
-- Both reported status interruptions recovered (2.761 and 80.916 seconds).
-These are local replay results, not a live Home Assistant test.
-GitHub Actions, Hassfest and HACS checks for RC3 have not yet been executed.
-
-RC3 internal frontend hotfix: exact TypeError reproduced with host preview property on original card; test passed with private renderer. All 110 Python tests, JavaScript markup and syntax checks passed after the change. HTTP 500 image-proxy failures are a separate issue not addressed here. Live Home Assistant retest pending.

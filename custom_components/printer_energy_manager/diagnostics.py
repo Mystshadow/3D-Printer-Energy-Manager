@@ -29,7 +29,7 @@ def diagnostic_data(tracker):
     snap = tracker.snapshot
     job = snap.get("job")
     return {
-        "integration_version": "1.0.0-rc.3", "schema": snap["schema"], "category": snap["category"],
+        "integration_version": "1.0.0-rc.4", "schema": snap["schema"], "category": snap["category"],
         "meter_available": snap["meter_available"], "pending_restore": tracker.pending,
         "job_active": job is not None, "job_valid": job.get("valid") if job else None,
         "job_restored": bool(job and job.get("restored")),
